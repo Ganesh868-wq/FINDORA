@@ -1,23 +1,23 @@
-# FINDORA — AI-Powered Lost & Found Detective
+﻿# FINDORA â€” AI-Powered Lost & Found Detective
 
 **Tagline:** *Lost Something? Let AI Bring It Back.*
 
 FINDORA is a privacy-first, accessible, full-stack Lost & Found recovery platform engineered around the complete recovery lifecycle:
 
-**Report → Analyze → Match → Verify → Connect → Recover**
+**Report â†’ Analyze â†’ Match â†’ Verify â†’ Connect â†’ Recover**
 
 ---
 
 ## Key Capabilities
 
-- **Lost & Found Reporting:** Guided reporting with image validation (JPEG/PNG/WebP, ≤ 5 MB), automated PII redaction (phone numbers, emails, street addresses), and ~400m coordinate fuzzing for public safety.
+- **Lost & Found Reporting:** Guided reporting with image validation (JPEG/PNG/WebP, â‰¤ 5 MB), automated PII redaction (phone numbers, emails, street addresses), and ~400m coordinate fuzzing for public safety.
 - **AI Extraction & Natural-Language Search:** Server-side Google Gemini integration (`functions/src/gemini.ts`) with Zod-validated structured JSON outputs, image hash caching, and deterministic local fallback.
 - **5-Stage Explainable Matching Engine:**
   1. Category compatibility filter
   2. Date window & haversine radius filter
   3. Semantic description, brand, color & distinctive clue comparison
   4. Cached visual feature tag comparison
-  5. Explainable ranked candidates showing **heuristic score (0–100)**, supporting evidence, contradictions, missing attributes, and multi-agent task traces.
+  5. Explainable ranked candidates showing **heuristic score (0â€“100)**, supporting evidence, contradictions, missing attributes, and multi-agent task traces.
 - **Private Ownership Verification Vault:** Verification questions and expected hints are stored separately (`private_secrets/vault`), never exposed publicly, and AI similarity is never treated as proof of ownership.
 - **Protected Recovery Coordination:** Private participant-only chat, staffed public desk handover planning, timeline tracking, safety warnings, and recovery completion.
 - **WCAG 2.2 AA-Conscious Accessibility:** Skip links, semantic landmarks, accessible Radix dialogs, keyboard navigation, ARIA live notifications, tabular map alternative, and `prefers-reduced-motion` support.
@@ -65,7 +65,7 @@ Demo quick-login accounts on `/auth`:
 FINDORA includes [render.yaml](render.yaml) and [server.mjs](server.mjs), which binds to `0.0.0.0` using Render's `PORT` environment variable and serves `dist/` with SPA fallback and `/health` health checks (no Python `requirements.txt` needed; Node dependencies are defined in `package.json` + `package-lock.json`).
 
 1. Push your repository to GitHub/GitLab (`.env` and `functions/.env` are gitignored).
-2. In Render Dashboard, choose **New + → Web Service** (or **New + → Blueprint** to auto-import `render.yaml`).
+2. In Render Dashboard, choose **New + â†’ Web Service** (or **New + â†’ Blueprint** to auto-import `render.yaml`).
 3. Configure:
    - **Runtime:** `Node`
    - **Build Command:** `npm ci && npm run build`
@@ -75,7 +75,7 @@ FINDORA includes [render.yaml](render.yaml) and [server.mjs](server.mjs), which 
    - Demo mode: `VITE_USE_FIREBASE=false`
    - Live Firebase Auth + Firestore mode: `VITE_USE_FIREBASE=true`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` (and optional `VITE_FIREBASE_RECAPTCHA_SITE_KEY`).
    - Never add `GEMINI_API_KEY` to frontend `VITE_*` variables; deploy Cloud Functions secrets via Firebase CLI.
-5. Add your Render domain (`<your-service>.onrender.com`) to **Firebase Console → Authentication → Settings → Authorized domains** so Google OAuth and email links work.
+5. Add your Render domain (`<your-service>.onrender.com`) to **Firebase Console â†’ Authentication â†’ Settings â†’ Authorized domains** so Google OAuth and email links work.
 
 ---
 
@@ -89,3 +89,5 @@ npm run test:coverage   # Vitest unit & integration suite with coverage
 npm run test:e2e        # Playwright end-to-end workflows A-D
 npm run build           # Production Vite bundle
 ```
+# FINDORA
+FINDORA is a smart Lost &amp; Found app that helps users locate lost belongings through live location, nearby reports, and intelligent matching. Find lost items faster and reconnect them with their rightful owners. Lost Today, Found Tomorrow!
