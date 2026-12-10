@@ -64,8 +64,5 @@
     "typescript-eslint": "^8.33.1",
     "vite": "^6.3.5",
     "vitest": "^3.2.3"
-  },
-  "overrides": {
-    "rollup": "npm:@rollup/wasm-node@4.70.2"
   }
 }
