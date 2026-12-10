@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+functions/node_modules/
+
+# Build outputs
+dist/
+functions/lib/
+coverage/
+playwright-report/
+test-results/
+
+# Local environment secrets (never commit real credentials)
+.env
+.env.local
+.env.*.local
+functions/.env
+functions/.env.local
+serviceAccountKey.json
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

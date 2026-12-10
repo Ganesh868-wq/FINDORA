@@ -1,0 +1,133 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdminOrModerator() {
+      return isSignedIn() && (
+        request.auth.token.role == 'admin' ||
+        request.auth.token.role == 'moderator' ||
+        request.auth.token.admin == true
+      );
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Users: users can read/write own profile, CANNOT modify their own role
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdminOrModerator();
+      allow create: if isOwner(uid)
+        && request.resource.data.role == 'user'
+        && request.resource.data.uid == uid;
+      allow update: if isOwner(uid)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
+    }
+
+    // Public Reports: readable with limited queries, editable only by owner (cannot self-assign admin or spoof ownerUid)
+    match /reports/{reportId} {
+      allow read: if resource.data.status != 'deactivated'
+        || isOwner(resource.data.ownerUid)
+        || isAdminOrModerator();
+
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 4
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 15
+        && request.resource.data.description.size() <= 1500;
+
+      allow update: if (isOwner(resource.data.ownerUid)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.kind == resource.data.kind)
+        || isAdminOrModerator();
+
+      allow delete: if false;
+
+      // Private verification secrets: NEVER readable by other users; only report owner or server/admin
+      match /private_secrets/{secretId} {
+        allow read: if isOwner(get(/databases/$(database)/documents/reports/$(reportId)).data.ownerUid)
+          || isAdminOrModerator();
+        allow write: if isOwner(get(/databases/$(database)/documents/reports/$(reportId)).data.ownerUid)
+          && request.resource.data.ownerUid == request.auth.uid;
+      }
+    }
+
+    // Match candidates: visible only to participating lost/found owners or admin
+    match /matches/{matchId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == resource.data.lostOwnerUid ||
+        request.auth.uid == resource.data.foundOwnerUid ||
+        isAdminOrModerator()
+      );
+      allow create: if false; // Created exclusively by Cloud Functions
+      allow update: if isSignedIn() && (
+        request.auth.uid == resource.data.lostOwnerUid ||
+        request.auth.uid == resource.data.foundOwnerUid ||
+        isAdminOrModerator()
+      );
+      allow delete: if false;
+    }
+
+    // Ownership verifications: strict participant & server control
+    match /verifications/{verificationId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == resource.data.claimantUid ||
+        request.auth.uid == resource.data.finderUid ||
+        isAdminOrModerator()
+      );
+      allow write: if false; // Mutated via validated Cloud Functions only
+    }
+
+    // Recovery cases & private chat messages
+    match /recoveryCases/{caseId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid in resource.data.participantUids ||
+        isAdminOrModerator()
+      );
+      allow write: if false; // Mutated via Cloud Functions
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && (
+          request.auth.uid in get(/databases/$(database)/documents/recoveryCases/$(caseId)).data.participantUids ||
+          isAdminOrModerator()
+        );
+        allow create: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/recoveryCases/$(caseId)).data.participantUids
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.body is string
+          && request.resource.data.body.size() >= 1
+          && request.resource.data.body.size() <= 800;
+        allow update, delete: if false;
+      }
+    }
+
+    // Notifications: recipient-only read/mark-read
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && request.auth.uid == resource.data.recipientUid;
+      allow update: if isSignedIn()
+        && request.auth.uid == resource.data.recipientUid
+        && request.resource.data.recipientUid == resource.data.recipientUid;
+      allow create, delete: if false;
+    }
+
+    // Audit logs & rate-limit buckets: server-managed only
+    match /auditLogs/{logId} {
+      allow read: if isAdminOrModerator();
+      allow write: if false;
+    }
+
+    match /rateLimits/{bucketId} {
+      allow read, write: if false;
+    }
+  }
+}
