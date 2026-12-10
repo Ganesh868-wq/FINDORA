@@ -48,7 +48,12 @@ export function toSafeUserError(error: unknown): AppError {
                     : fnCode === 'invalid-argument'
                       ? 'VALIDATION_ERROR'
                       : 'UNKNOWN';
-      return new AppError(mappedCode, error.message, error.message, mappedCode === 'RATE_LIMITED' || mappedCode === 'TIMEOUT');
+      return new AppError(
+        mappedCode,
+        error.message,
+        error.message,
+        mappedCode === 'RATE_LIMITED' || mappedCode === 'TIMEOUT',
+      );
     }
 
     const msg = error.message.toLowerCase();
@@ -60,11 +65,7 @@ export function toSafeUserError(error: unknown): AppError {
       );
     }
     if (msg.includes('unauthenticated') || msg.includes('auth/')) {
-      return new AppError(
-        'UNAUTHORIZED',
-        'Please sign in to continue.',
-        error.message,
-      );
+      return new AppError('UNAUTHORIZED', 'Please sign in to continue.', error.message);
     }
     if (msg.includes('resource-exhausted') || msg.includes('rate')) {
       return new AppError(

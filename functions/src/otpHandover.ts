@@ -64,7 +64,11 @@ export function maskPhoneNumber(phone: string): string {
   return `***${digits.slice(-4)}`;
 }
 
-async function sendEmailOtp(recipientEmail: string, otp: string, venueName?: string): Promise<void> {
+async function sendEmailOtp(
+  recipientEmail: string,
+  otp: string,
+  venueName?: string,
+): Promise<void> {
   const host = process.env['OTP_SMTP_HOST'];
   const port = Number(process.env['OTP_SMTP_PORT'] ?? '587');
   const user = process.env['OTP_SMTP_USER'];

@@ -234,7 +234,9 @@ export function ExplainableMatchCard({
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-xs text-amber-900">No direct attribute contradictions detected.</p>
+            <p className="mt-2 text-xs text-amber-900">
+              No direct attribute contradictions detected.
+            </p>
           )}
         </div>
 

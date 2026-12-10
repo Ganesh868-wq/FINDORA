@@ -101,7 +101,11 @@ export default function AuthPage(): React.ReactElement {
       </div>
 
       <Card className="space-y-5">
-        <div role="tablist" aria-label="Authentication mode" className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+        <div
+          role="tablist"
+          aria-label="Authentication mode"
+          className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1"
+        >
           {(['login', 'register', 'reset'] as const).map((key) => (
             <button
               key={key}
@@ -113,7 +117,9 @@ export default function AuthPage(): React.ReactElement {
                 setError(null);
               }}
               className={`min-h-10 rounded-lg text-xs font-bold capitalize transition-colors ${
-                tab === key ? 'bg-white text-indigo-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                tab === key
+                  ? 'bg-white text-indigo-800 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {key === 'reset' ? 'Reset' : key}
@@ -122,7 +128,10 @@ export default function AuthPage(): React.ReactElement {
         </div>
 
         {error ? (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-900">
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-900"
+          >
             {error}
           </div>
         ) : null}
@@ -157,7 +166,11 @@ export default function AuthPage(): React.ReactElement {
             <FormField
               id="auth-password"
               label="Password"
-              hint={tab === 'register' ? 'Min 8 characters, 1 uppercase letter, and 1 number.' : undefined}
+              hint={
+                tab === 'register'
+                  ? 'Min 8 characters, 1 uppercase letter, and 1 number.'
+                  : undefined
+              }
               required
             >
               {(aria) => (

@@ -24,7 +24,11 @@ export async function encodeValidatedReportImage(
   let finalUrl = rawDataUrl;
 
   // Compress large images in browser environments so Firestore documents stay well below 1 MB
-  if (rawDataUrl.length > MAX_DATA_URL_LENGTH && typeof Image !== 'undefined' && typeof document !== 'undefined') {
+  if (
+    rawDataUrl.length > MAX_DATA_URL_LENGTH &&
+    typeof Image !== 'undefined' &&
+    typeof document !== 'undefined'
+  ) {
     try {
       finalUrl = await compressDataUrl(rawDataUrl);
     } catch {

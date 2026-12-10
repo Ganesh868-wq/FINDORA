@@ -3,12 +3,7 @@ import type { ItemCategory } from '@/config/constants';
 export type ReportKind = 'lost' | 'found';
 
 export type ReportStatus =
-  | 'active'
-  | 'matched'
-  | 'verification_pending'
-  | 'recovered'
-  | 'deactivated'
-  | 'flagged';
+  'active' | 'matched' | 'verification_pending' | 'recovered' | 'deactivated' | 'flagged';
 
 export type ContactPreference = 'in_app_chat' | 'verified_campus_desk' | 'public_venue_desk';
 

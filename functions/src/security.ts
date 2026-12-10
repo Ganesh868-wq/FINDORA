@@ -12,9 +12,7 @@ export function requireAdminOrModerator(request: CallableRequest): string {
   const uid = requireAuth(request);
   const token = request.auth?.token;
   const isPrivileged =
-    token?.['admin'] === true ||
-    token?.['role'] === 'admin' ||
-    token?.['role'] === 'moderator';
+    token?.['admin'] === true || token?.['role'] === 'admin' || token?.['role'] === 'moderator';
 
   if (!isPrivileged) {
     throw new HttpsError('permission-denied', 'Admin or moderator privileges are required.');

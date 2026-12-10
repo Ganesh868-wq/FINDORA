@@ -16,15 +16,11 @@ function stripControlChars(value: string): string {
  * Strips potentially unsafe HTML tags and control characters from user-supplied text.
  */
 export function sanitizeText(input: string): string {
-  return stripControlChars(input.replace(HTML_TAG_REGEX, ''))
-    .replace(/\s+/g, ' ')
-    .trim();
+  return stripControlChars(input.replace(HTML_TAG_REGEX, '')).replace(/\s+/g, ' ').trim();
 }
 
 export function sanitizeStringArray(values: readonly string[]): string[] {
-  return values
-    .map((item) => sanitizeText(item))
-    .filter((item) => item.length > 0);
+  return values.map((item) => sanitizeText(item)).filter((item) => item.length > 0);
 }
 
 export function validateImageFile(file: { type: string; size: number; name: string }): void {

@@ -59,7 +59,7 @@ import type {
 } from '@/types/verification';
 import type { AppNotification, AuditLogEntry } from '@/types/notification';
 import { MAX_REPORTS_PER_PAGE } from '@/config/constants';
-import { AppError, toSafeUserError } from '@/utils/errors';
+import { AppError, toSafeUserError, type ErrorCode } from '@/utils/errors';
 import { fuzzLocationForPublic, maskDisplayName, redactSensitivePII } from '@/utils/privacy';
 import { sanitizeStringArray, sanitizeText } from '@/utils/sanitization';
 import { encodeValidatedReportImage } from '@/services/storage/localImageStorage';
@@ -70,8 +70,7 @@ import { getFirebaseBundle } from './firebaseApp';
 async function mapFirebaseUser(user: User): Promise<AuthSession> {
   const tokenResult = await user.getIdTokenResult();
   const claimRole = tokenResult.claims['role'];
-  const role: UserRole =
-    claimRole === 'admin' || claimRole === 'moderator' ? claimRole : 'user';
+  const role: UserRole = claimRole === 'admin' || claimRole === 'moderator' ? claimRole : 'user';
   return {
     uid: user.uid,
     email: user.email ?? '',
@@ -85,6 +84,39 @@ async function mapFirebaseUser(user: User): Promise<AuthSession> {
 export function createFirebaseServices(): AppServices {
   const { auth: fbAuth, db, functions } = getFirebaseBundle();
   const fallbackAi = new DeterministicAIService();
+
+  async function callHandoverApi(
+    endpoint: '/api/handover/initiate' | '/api/handover/verify',
+    payload: Record<string, string>,
+  ): Promise<RecoveryCase> {
+    const currentUser = fbAuth.currentUser;
+    if (!currentUser) {
+      throw new AppError('UNAUTHORIZED', 'Please sign in to continue.');
+    }
+    const idToken = await currentUser.getIdToken();
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const json = (await response.json().catch(() => ({}))) as {
+      recoveryCase?: RecoveryCase;
+      error?: { code?: string; message?: string };
+    };
+
+    if (!response.ok || !json.recoveryCase) {
+      const code = (json.error?.code as ErrorCode | undefined) ?? 'UNKNOWN';
+      const message =
+        json.error?.message ?? 'Unable to process handover OTP request. Please try again.';
+      throw new AppError(code, message, message, code === 'RATE_LIMITED' || code === 'TIMEOUT');
+    }
+
+    return json.recoveryCase;
+  }
 
   const auth: IAuthService = {
     async getSession() {
@@ -170,10 +202,7 @@ export function createFirebaseServices(): AppServices {
   const ai: IAIService = {
     async analyzeReport(input: AnalyzeReportInput): Promise<AIItemAnalysis> {
       try {
-        const callable = httpsCallable<AnalyzeReportInput>(
-          functions,
-          'analyzeItemReport',
-        );
+        const callable = httpsCallable<AnalyzeReportInput>(functions, 'analyzeItemReport');
         const response = await callable(input);
         const validated = parseAndValidateAIAnalysis(response.data, {
           imageHash: input.imageHash,
@@ -255,7 +284,7 @@ export function createFirebaseServices(): AppServices {
     },
     async getReportById(id) {
       const snap = await getDoc(doc(db, 'reports', id));
-      return snap.exists() ? ({ id: snap.id, ...(snap.data() as Omit<ItemReport, 'id'>) }) : null;
+      return snap.exists() ? { id: snap.id, ...(snap.data() as Omit<ItemReport, 'id'>) } : null;
     },
     async createReport(actorUid, actorName, input: CreateReportInput) {
       const now = new Date().toISOString();
@@ -326,10 +355,10 @@ export function createFirebaseServices(): AppServices {
       return reports.updateReportStatus(actorUid, reportId, 'deactivated');
     },
     async getPrivateQuestions(reportId): Promise<VerificationQuestionItem[]> {
-      const callable = httpsCallable<{ reportId: string }, { questions: VerificationQuestionItem[] }>(
-        functions,
-        'getVerificationQuestions',
-      );
+      const callable = httpsCallable<
+        { reportId: string },
+        { questions: VerificationQuestionItem[] }
+      >(functions, 'getVerificationQuestions');
       const res = await callable({ reportId });
       return res.data.questions;
     },
@@ -391,12 +420,21 @@ export function createFirebaseServices(): AppServices {
       );
       const docSnap = snap.docs[0];
       return docSnap
-        ? ({ id: docSnap.id, ...(docSnap.data() as Omit<OwnershipVerification, 'id'>) })
+        ? { id: docSnap.id, ...(docSnap.data() as Omit<OwnershipVerification, 'id'>) }
         : null;
     },
-    async reviewVerification(_reviewerUid, verificationId, decision: Exclude<VerificationStatus, 'pending_review'>, reviewerNote) {
+    async reviewVerification(
+      _reviewerUid,
+      verificationId,
+      decision: Exclude<VerificationStatus, 'pending_review'>,
+      reviewerNote,
+    ) {
       const callable = httpsCallable<
-        { verificationId: string; decision: Exclude<VerificationStatus, 'pending_review'>; reviewerNote: string },
+        {
+          verificationId: string;
+          decision: Exclude<VerificationStatus, 'pending_review'>;
+          reviewerNote: string;
+        },
         OwnershipVerification
       >(functions, 'reviewVerification');
       const res = await callable({ verificationId, decision, reviewerNote });
@@ -416,18 +454,22 @@ export function createFirebaseServices(): AppServices {
   const recovery: IRecoveryRepository = {
     async getCaseById(caseId) {
       const snap = await getDoc(doc(db, 'recoveryCases', caseId));
-      return snap.exists() ? ({ id: snap.id, ...(snap.data() as Omit<RecoveryCase, 'id'>) }) : null;
+      return snap.exists() ? { id: snap.id, ...(snap.data() as Omit<RecoveryCase, 'id'>) } : null;
     },
     async getCaseByMatchId(matchId) {
       const snap = await getDocs(
         query(collection(db, 'recoveryCases'), where('matchId', '==', matchId), limit(1)),
       );
       const first = snap.docs[0];
-      return first ? ({ id: first.id, ...(first.data() as Omit<RecoveryCase, 'id'>) }) : null;
+      return first ? { id: first.id, ...(first.data() as Omit<RecoveryCase, 'id'>) } : null;
     },
     async listCasesForUser(uid) {
       const snap = await getDocs(
-        query(collection(db, 'recoveryCases'), where('participantUids', 'array-contains', uid), limit(25)),
+        query(
+          collection(db, 'recoveryCases'),
+          where('participantUids', 'array-contains', uid),
+          limit(25),
+        ),
       );
       return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<RecoveryCase, 'id'>) }));
     },
@@ -461,34 +503,19 @@ export function createFirebaseServices(): AppServices {
       return res.data;
     },
     async initiateHandoverOtp(caseId, _actorUid, channel: OtpDeliveryChannel = 'email') {
-      try {
-        const callable = httpsCallable<
-          { caseId: string; channel: 'email' | 'sms' },
-          RecoveryCase
-        >(functions, 'initiateHandoverOtp');
-        const res = await callable({
-          caseId,
-          channel: channel === 'sms' ? 'sms' : 'email',
-        });
-        return res.data;
-      } catch (err) {
-        throw toSafeUserError(err);
-      }
+      return callHandoverApi('/api/handover/initiate', {
+        caseId,
+        channel: channel === 'sms' ? 'sms' : 'email',
+      });
     },
     async verifyHandoverOtp(caseId, _actorUid, otp) {
-      try {
-        const callable = httpsCallable<{ caseId: string; otp: string }, RecoveryCase>(
-          functions,
-          'verifyHandoverOtp',
-        );
-        const res = await callable({ caseId, otp });
-        return res.data;
-      } catch (err) {
-        throw toSafeUserError(err);
-      }
+      return callHandoverApi('/api/handover/verify', { caseId, otp });
     },
     async markRecovered(caseId) {
-      const callable = httpsCallable<{ caseId: string }, RecoveryCase>(functions, 'markCaseRecovered');
+      const callable = httpsCallable<{ caseId: string }, RecoveryCase>(
+        functions,
+        'markCaseRecovered',
+      );
       const res = await callable({ caseId });
       return res.data;
     },
@@ -511,7 +538,9 @@ export function createFirebaseServices(): AppServices {
     },
     async markAllAsRead(uid) {
       const list = await notifications.listForUser(uid);
-      await Promise.all(list.filter((n) => !n.read).map((n) => notifications.markAsRead(uid, n.id)));
+      await Promise.all(
+        list.filter((n) => !n.read).map((n) => notifications.markAsRead(uid, n.id)),
+      );
     },
     async createNotification(input) {
       const payload = { ...input, read: false, createdAt: new Date().toISOString() };

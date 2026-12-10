@@ -19,7 +19,13 @@ describe('HandoverOtpPanel UI & Interactions', () => {
     const ver = await services.verifications.submitVerification(
       maya.uid,
       'match_rep_lost_headphones_rep_found_headphones',
-      [{ questionId: questions[0]?.id ?? 'q1', question: questions[0]?.question ?? 'Q', answer: 'mountain sticker' }],
+      [
+        {
+          questionId: questions[0]?.id ?? 'q1',
+          question: questions[0]?.question ?? 'Q',
+          answer: 'mountain sticker',
+        },
+      ],
       '',
     );
     await services.verifications.reviewVerification(alex.uid, ver.id, 'approved', 'OK');

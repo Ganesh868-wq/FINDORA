@@ -64,7 +64,10 @@ export default function RecoveryCasePage(): React.ReactElement {
     return (
       <Card className="py-12 text-center">
         <h1 className="text-lg font-bold text-slate-900">Recovery case not found</h1>
-        <Link to="/dashboard" className="mt-3 inline-block text-sm font-semibold text-indigo-700 hover:underline">
+        <Link
+          to="/dashboard"
+          className="mt-3 inline-block text-sm font-semibold text-indigo-700 hover:underline"
+        >
           Go to My Cases
         </Link>
       </Card>

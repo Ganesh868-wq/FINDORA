@@ -195,10 +195,10 @@ describe('Matching Engine, Penalties, Deduplication & Proximity Calculations', (
   });
 
   it('evaluates ownership verification alignment accurately', () => {
-    const highAlign = evaluateVerificationAlignment(['mountain sticker', 'usb c cable'], [
-      'a mountain sticker',
-      'usb-c cable',
-    ]);
+    const highAlign = evaluateVerificationAlignment(
+      ['mountain sticker', 'usb c cable'],
+      ['a mountain sticker', 'usb-c cable'],
+    );
     expect(highAlign).toBeGreaterThanOrEqual(0.8);
 
     const lowAlign = evaluateVerificationAlignment(['mountain sticker'], ['blue umbrella']);

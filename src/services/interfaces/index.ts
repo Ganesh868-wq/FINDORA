@@ -37,7 +37,11 @@ export interface IReportRepository {
   listReports(filter: ReportFilter): Promise<PaginatedReports>;
   getReportById(id: string): Promise<ItemReport | null>;
   createReport(actorUid: string, actorName: string, input: CreateReportInput): Promise<ItemReport>;
-  updateReportStatus(actorUid: string, reportId: string, nextStatus: ReportStatus): Promise<ItemReport>;
+  updateReportStatus(
+    actorUid: string,
+    reportId: string,
+    nextStatus: ReportStatus,
+  ): Promise<ItemReport>;
   deactivateReport(actorUid: string, reportId: string): Promise<ItemReport>;
   getPrivateQuestions(reportId: string): Promise<VerificationQuestionItem[]>;
   getPrivateSecretsForVerification(reportId: string): Promise<PrivateReportSecrets | null>;
@@ -76,7 +80,12 @@ export interface IRecoveryRepository {
   getCaseByMatchId(matchId: string, actorUid: string): Promise<RecoveryCase | null>;
   listCasesForUser(uid: string): Promise<RecoveryCase[]>;
   listMessages(caseId: string, actorUid: string): Promise<RecoveryMessage[]>;
-  sendMessage(caseId: string, senderUid: string, senderLabel: string, body: string): Promise<RecoveryMessage>;
+  sendMessage(
+    caseId: string,
+    senderUid: string,
+    senderLabel: string,
+    body: string,
+  ): Promise<RecoveryMessage>;
   scheduleHandover(caseId: string, actorUid: string, plan: HandoverPlan): Promise<RecoveryCase>;
   initiateHandoverOtp(
     caseId: string,
@@ -91,7 +100,9 @@ export interface INotificationService {
   listForUser(uid: string): Promise<AppNotification[]>;
   markAsRead(uid: string, notificationId: string): Promise<void>;
   markAllAsRead(uid: string): Promise<void>;
-  createNotification(input: Omit<AppNotification, 'id' | 'read' | 'createdAt'>): Promise<AppNotification>;
+  createNotification(
+    input: Omit<AppNotification, 'id' | 'read' | 'createdAt'>,
+  ): Promise<AppNotification>;
 }
 
 export interface IStorageService {

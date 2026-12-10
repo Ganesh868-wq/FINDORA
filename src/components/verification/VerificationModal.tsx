@@ -71,12 +71,7 @@ export function VerificationModal({
         question: q.question,
         answer: answers[q.id] ?? '',
       }));
-      await verifications.submitVerification(
-        session.uid,
-        match.id,
-        payload,
-        additionalProofNote,
-      );
+      await verifications.submitVerification(session.uid, match.id, payload, additionalProofNote);
       const createdCase = await recovery.getCaseByMatchId(match.id, session.uid);
       notify({
         title: 'Ownership verification submitted',
@@ -100,7 +95,10 @@ export function VerificationModal({
       description="Answer the finder's hidden verification prompts. Your answers are shared privately only with the finder/coordinator for review."
     >
       {error ? (
-        <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900"
+        >
           {error}
         </div>
       ) : null}
@@ -114,7 +112,8 @@ export function VerificationModal({
           <div className="flex items-center gap-2 rounded-lg bg-indigo-50 p-3 text-xs text-indigo-950">
             <Lock className="h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
             <span>
-              Expected answers are never exposed. Heuristic image similarity never replaces ownership verification.
+              Expected answers are never exposed. Heuristic image similarity never replaces
+              ownership verification.
             </span>
           </div>
 

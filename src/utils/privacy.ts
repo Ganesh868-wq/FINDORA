@@ -16,8 +16,8 @@ export function redactSensitivePII(text: string): string {
 }
 
 /**
- * Rounds coordinates to ~3 decimal places (~110m grid) with deterministic slight jitter
- * so exact home/personal coordinates are never published publicly.
+ * Rounds coordinates to a coarse ~440m grid (1/250 degree) so exact home/personal
+ * coordinates are never published publicly.
  */
 export function fuzzLocationForPublic(
   lat: number,

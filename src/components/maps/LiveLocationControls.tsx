@@ -70,7 +70,9 @@ export function LiveLocationControls({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <LocateFixed className="h-4 w-4 text-blue-700" aria-hidden="true" />
-          <span className="text-xs font-bold text-slate-900">Live Location &amp; Privacy Controls</span>
+          <span className="text-xs font-bold text-slate-900">
+            Live Location &amp; Privacy Controls
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5" role="status" aria-live="polite">
@@ -92,9 +94,9 @@ export function LiveLocationControls({
       <p className="flex items-start gap-1.5 text-xs text-slate-600">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
         <span>
-          Your browser asks for permission only when you click a location button. Live location stays
-          private in your browser, never tracks in the background, and is saved only if you attach it
-          and submit a report.
+          Your browser asks for permission only when you click a location button. Live location
+          stays private in your browser, never tracks in the background, and is saved only if you
+          attach it and submit a report.
         </span>
       </p>
 
@@ -111,34 +113,19 @@ export function LiveLocationControls({
         </Button>
 
         {!isTracking ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={startLiveTracking}
-          >
+          <Button type="button" size="sm" variant="outline" onClick={startLiveTracking}>
             <Navigation className="h-4 w-4 text-blue-700" aria-hidden="true" />
             Start Live Tracking
           </Button>
         ) : (
-          <Button
-            type="button"
-            size="sm"
-            variant="danger"
-            onClick={stopLiveTracking}
-          >
+          <Button type="button" size="sm" variant="danger" onClick={stopLiveTracking}>
             <Square className="h-3.5 w-3.5" aria-hidden="true" />
             Stop Tracking
           </Button>
         )}
 
         {mode === 'report' && onApplyCurrentToReport ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={onApplyCurrentToReport}
-          >
+          <Button type="button" size="sm" variant="secondary" onClick={onApplyCurrentToReport}>
             <LocateFixed className="h-4 w-4" aria-hidden="true" />
             Use Current Location
           </Button>
@@ -174,11 +161,13 @@ export function LiveLocationControls({
             </span>
           </span>
           <span>
-            <strong>Accuracy:</strong> ±{coords.accuracyMeters} m ({getAccuracyDescription(coords.accuracyMeters)})
+            <strong>Accuracy:</strong> ±{coords.accuracyMeters} m (
+            {getAccuracyDescription(coords.accuracyMeters)})
           </span>
           {manualOverrideActive ? (
             <span className="text-amber-900">
-              Manual map pin preserved — click &ldquo;Use Current Location&rdquo; if you want to replace it.
+              Manual map pin preserved — click &ldquo;Use Current Location&rdquo; if you want to
+              replace it.
             </span>
           ) : null}
         </div>

@@ -53,7 +53,10 @@ export function MatchResultsPanel({
     <section aria-labelledby="matches-heading" className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="matches-heading" className="flex items-center gap-2 text-xl font-bold text-slate-900">
+          <h2
+            id="matches-heading"
+            className="flex items-center gap-2 text-xl font-bold text-slate-900"
+          >
             <Sparkles className="h-5 w-5 text-indigo-700" aria-hidden="true" />
             AI Match Results
           </h2>
@@ -73,11 +76,7 @@ export function MatchResultsPanel({
               : 'Demo Mode · Deterministic Matching (Live Gemini API Off)'}
           </Badge>
           {dismissedMatches.length > 0 ? (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setShowDismissed((prev) => !prev)}
-            >
+            <Button size="sm" variant="outline" onClick={() => setShowDismissed((prev) => !prev)}>
               {showDismissed
                 ? `Hide Dismissed (${dismissedMatches.length})`
                 : `Show Dismissed (${dismissedMatches.length})`}
@@ -117,8 +116,7 @@ export function MatchResultsPanel({
           {visibleMatches.map((m) => {
             const cpId = m.lostReportId === sourceReport.id ? m.foundReportId : m.lostReportId;
             const existingCase = casesByMatch[m.id];
-            const isParticipant =
-              currentUid === m.lostOwnerUid || currentUid === m.foundOwnerUid;
+            const isParticipant = currentUid === m.lostOwnerUid || currentUid === m.foundOwnerUid;
             return (
               <ExplainableMatchCard
                 key={m.id}

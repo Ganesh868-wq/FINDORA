@@ -80,7 +80,10 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
               </span>
             </Link>
 
-            <Badge tone={mode === 'firebase' ? 'emerald' : 'indigo'} className="hidden sm:inline-flex">
+            <Badge
+              tone={mode === 'firebase' ? 'emerald' : 'indigo'}
+              className="hidden sm:inline-flex"
+            >
               {mode === 'firebase' ? 'Firebase Live' : 'Demo Sandbox'}
             </Badge>
           </div>
@@ -160,7 +163,11 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 md:hidden"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
 
@@ -179,7 +186,9 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
                   className={({ isActive }) =>
                     cn(
                       'flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold',
-                      isActive ? 'bg-indigo-50 text-indigo-800' : 'text-slate-700 hover:bg-slate-100',
+                      isActive
+                        ? 'bg-indigo-50 text-indigo-800'
+                        : 'text-slate-700 hover:bg-slate-100',
                     )
                   }
                 >
@@ -217,7 +226,8 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             <strong className="font-semibold text-slate-900">FINDORA</strong> — Lost Something? Let
-            AI Bring It Back. Privacy-first recovery with approximate locations &amp; private ownership verification.
+            AI Bring It Back. Privacy-first recovery with approximate locations &amp; private
+            ownership verification.
           </p>
           <p>Powered by Firebase, Google Gemini, Leaflet &amp; OpenStreetMap.</p>
         </div>

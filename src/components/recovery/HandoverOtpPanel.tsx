@@ -1,18 +1,7 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  KeyRound,
-  RefreshCw,
-  ShieldCheck,
-} from 'lucide-react';
-import type {
-  HandoverOtpStatus,
-  OtpDeliveryChannel,
-  RecoveryCase,
-} from '@/types/verification';
+import { AlertTriangle, CheckCircle2, Clock, KeyRound, RefreshCw, ShieldCheck } from 'lucide-react';
+import type { HandoverOtpStatus, OtpDeliveryChannel, RecoveryCase } from '@/types/verification';
 import { useAuth } from '@/contexts/AuthContext';
 import { useServices } from '@/contexts/ServicesContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -63,8 +52,7 @@ export function HandoverOtpPanel({
   const isFinder = session?.uid === recoveryCase.finderUid;
   const isOwner = session?.uid === recoveryCase.claimantUid;
   const verificationApproved =
-    recoveryCase.status === 'verification_approved' ||
-    recoveryCase.status === 'handover_scheduled';
+    recoveryCase.status === 'verification_approved' || recoveryCase.status === 'handover_scheduled';
 
   useEffect(() => {
     if (!otpSummary || otpSummary.status === 'handover_completed') {
@@ -80,13 +68,13 @@ export function HandoverOtpPanel({
   const resendRemainingMs = otpSummary ? Date.parse(otpSummary.resendAvailableAt) - nowMs : 0;
   const isExpired = Boolean(
     otpSummary &&
-      otpSummary.status !== 'handover_completed' &&
-      (otpSummary.status === 'request_expired' || expiresRemainingMs <= 0),
+    otpSummary.status !== 'handover_completed' &&
+    (otpSummary.status === 'request_expired' || expiresRemainingMs <= 0),
   );
   const maxAttemptsExceeded = Boolean(
     otpSummary &&
-      (otpSummary.status === 'verification_failed' ||
-        otpSummary.attemptsUsed >= otpSummary.maxAttempts),
+    (otpSummary.status === 'verification_failed' ||
+      otpSummary.attemptsUsed >= otpSummary.maxAttempts),
   );
 
   const effectiveStatus: HandoverOtpStatus = !otpSummary
@@ -210,7 +198,8 @@ export function HandoverOtpPanel({
             Secure OTP-Based Safe Handover
           </h2>
           <p className="text-xs text-slate-600">
-            Single-use 6-digit confirmation sent privately to the owner (expires in 5 minutes, max 5 attempts).
+            Single-use 6-digit confirmation sent privately to the owner (expires in 5 minutes, max 5
+            attempts).
           </p>
         </div>
 
@@ -226,7 +215,7 @@ export function HandoverOtpPanel({
             <CheckCircle2 className="h-5 w-5 text-emerald-700" aria-hidden="true" />
             Handover Completed — Item Recovered
           </p>
-          {recoveryCase.handoverCompletedAt ?? otpSummary?.completedAt ? (
+          {(recoveryCase.handoverCompletedAt ?? otpSummary?.completedAt) ? (
             <p className="mt-1 text-xs text-emerald-900">
               Recorded completion timestamp:{' '}
               {formatDateTime(recoveryCase.handoverCompletedAt ?? otpSummary?.completedAt ?? '')}
@@ -254,7 +243,9 @@ export function HandoverOtpPanel({
               <span className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
                 {isExpired ? (
-                  <strong className="text-rose-700">Request Expired (5-minute limit reached)</strong>
+                  <strong className="text-rose-700">
+                    Request Expired (5-minute limit reached)
+                  </strong>
                 ) : (
                   <span>
                     OTP expires in{' '}
@@ -265,8 +256,9 @@ export function HandoverOtpPanel({
                 )}
               </span>
               <span>
-                Attempts: <strong>{otpSummary.attemptsUsed}</strong>/{otpSummary.maxAttempts} · Sent via{' '}
-                <strong>{otpSummary.channel === 'sms' ? 'SMS' : 'Email'}</strong> ({otpSummary.maskedRecipient})
+                Attempts: <strong>{otpSummary.attemptsUsed}</strong>/{otpSummary.maxAttempts} · Sent
+                via <strong>{otpSummary.channel === 'sms' ? 'SMS' : 'Email'}</strong> (
+                {otpSummary.maskedRecipient})
               </span>
             </div>
           ) : null}

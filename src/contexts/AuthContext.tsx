@@ -73,7 +73,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
       logout,
       sendVerificationEmail,
     }),
-    [session, loading, loginWithEmail, registerWithEmail, loginWithGoogle, logout, sendVerificationEmail],
+    [
+      session,
+      loading,
+      loginWithEmail,
+      registerWithEmail,
+      loginWithGoogle,
+      logout,
+      sendVerificationEmail,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

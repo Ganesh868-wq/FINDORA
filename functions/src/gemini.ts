@@ -91,9 +91,15 @@ export async function analyzeItemWithGemini(
     'If an image is present, identify only general visual features (color, shape, material, visible category) — never claim exact identity certainty.',
     `<untrusted_title>${redactServerPII(sanitizeServerText(input.title))}</untrusted_title>`,
     `<untrusted_description>${redactServerPII(sanitizeServerText(input.description))}</untrusted_description>`,
-    input.categoryHint ? `<untrusted_category>${sanitizeServerText(input.categoryHint)}</untrusted_category>` : '',
-    input.colorHint ? `<untrusted_color>${sanitizeServerText(input.colorHint)}</untrusted_color>` : '',
-    input.brandHint ? `<untrusted_brand>${sanitizeServerText(input.brandHint)}</untrusted_brand>` : '',
+    input.categoryHint
+      ? `<untrusted_category>${sanitizeServerText(input.categoryHint)}</untrusted_category>`
+      : '',
+    input.colorHint
+      ? `<untrusted_color>${sanitizeServerText(input.colorHint)}</untrusted_color>`
+      : '',
+    input.brandHint
+      ? `<untrusted_brand>${sanitizeServerText(input.brandHint)}</untrusted_brand>`
+      : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -191,7 +197,13 @@ export async function parseSearchWithGemini(
 
 export async function compareCandidatesWithGemini(
   apiKey: string,
-  source: { title: string; description: string; category: string; primaryColor: string; brand?: string },
+  source: {
+    title: string;
+    description: string;
+    category: string;
+    primaryColor: string;
+    brand?: string;
+  },
   candidates: Array<{
     id: string;
     title: string;

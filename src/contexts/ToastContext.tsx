@@ -55,9 +55,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
               t.tone === 'info' && 'border-indigo-200 bg-white text-slate-900',
             )}
           >
-            {t.tone === 'success' && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />}
-            {t.tone === 'error' && <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />}
-            {t.tone === 'info' && <Info className="mt-0.5 h-5 w-5 shrink-0 text-indigo-700" aria-hidden="true" />}
+            {t.tone === 'success' && (
+              <CheckCircle2
+                className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
+                aria-hidden="true"
+              />
+            )}
+            {t.tone === 'error' && (
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
+            )}
+            {t.tone === 'info' && (
+              <Info className="mt-0.5 h-5 w-5 shrink-0 text-indigo-700" aria-hidden="true" />
+            )}
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{t.title}</p>
               {t.description ? <p className="mt-1 text-xs opacity-90">{t.description}</p> : null}

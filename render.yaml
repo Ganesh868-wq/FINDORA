@@ -9,8 +9,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22.14.0
+      - key: NODE_ENV
+        value: production
       - key: VITE_USE_FIREBASE
-        value: "false"
+        value: "true"
       - key: VITE_FIREBASE_API_KEY
         sync: false
       - key: VITE_FIREBASE_AUTH_DOMAIN
@@ -22,4 +24,28 @@ services:
       - key: VITE_FIREBASE_APP_ID
         sync: false
       - key: VITE_FIREBASE_RECAPTCHA_SITE_KEY
+        sync: false
+      - key: ALLOWED_ORIGIN
+        value: https://findora-73um.onrender.com
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: OTP_HASH_SECRET
+        sync: false
+      - key: OTP_SMTP_HOST
+        sync: false
+      - key: OTP_SMTP_PORT
+        value: "587"
+      - key: OTP_SMTP_USER
+        sync: false
+      - key: OTP_SMTP_PASS
+        sync: false
+      - key: OTP_FROM_EMAIL
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
         sync: false

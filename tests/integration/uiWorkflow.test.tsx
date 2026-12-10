@@ -22,7 +22,11 @@ describe('FINDORA UI Integration States & Accessibility', () => {
     await user.click(firstLink);
 
     expect(
-      await screen.findByRole('heading', { name: /Browse Lost & Found Reports/i }, { timeout: 5000 }),
+      await screen.findByRole(
+        'heading',
+        { name: /Browse Lost & Found Reports/i },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
 
     const searchBox = await screen.findByLabelText(/Search reports/i);
@@ -41,8 +45,6 @@ describe('FINDORA UI Integration States & Accessibility', () => {
 
     render(<App services={services} />);
 
-    expect(
-      await screen.findByRole('heading', { name: /Sign in to FINDORA/i }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Sign in to FINDORA/i })).toBeInTheDocument();
   });
 });

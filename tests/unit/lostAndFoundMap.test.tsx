@@ -72,7 +72,9 @@ describe('LostAndFoundMap & ApproximateLocationMap (Leaflet / OpenStreetMap)', (
     await user.click(screen.getByRole('button', { name: /Accessible Table/i }));
 
     expect(
-      screen.getByRole('table', { name: /Accessible tabular list of approximate report locations/i }),
+      screen.getByRole('table', {
+        name: /Accessible tabular list of approximate report locations/i,
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText(firstReport.title)).toBeInTheDocument();
   });

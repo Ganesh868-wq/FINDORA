@@ -20,7 +20,10 @@ test.describe('FINDORA End-to-End Workflows', () => {
     await expect(page.getByRole('heading', { name: /Welcome back, Maya Lin/i })).toBeVisible();
 
     // 2. Workflow A: Maya submits a lost item with image upload and AI extraction
-    await page.getByRole('link', { name: /Report Lost/i }).first().click();
+    await page
+      .getByRole('link', { name: /Report Lost/i })
+      .first()
+      .click();
     await expect(page.locator('.leaflet-container')).toBeVisible();
     await expect(page.locator('.leaflet-control-attribution')).toContainText(
       /OpenStreetMap contributors/i,
@@ -56,7 +59,10 @@ test.describe('FINDORA End-to-End Workflows', () => {
     await page.getByRole('button', { name: /Alex \(Finder\)/i }).click();
     await expect(page.getByRole('heading', { name: /Welcome back, Alex Rivera/i })).toBeVisible();
 
-    await page.getByRole('link', { name: /Report Found/i }).first().click();
+    await page
+      .getByRole('link', { name: /Report Found/i })
+      .first()
+      .click();
     await page.getByLabel(/Item Name \/ Short Title/i).fill('Found Silver Seiko Automatic Watch');
     await page.getByLabel(/Category/i).selectOption('jewelry_watch');
     await page
@@ -84,7 +90,10 @@ test.describe('FINDORA End-to-End Workflows', () => {
     await expect(page.getByText(/Estimated Similarity:/i).first()).toBeVisible();
     await expect(page.getByText(/Matching Attributes/i).first()).toBeVisible();
 
-    await page.getByRole('button', { name: /Verify & Contact/i }).first().click();
+    await page
+      .getByRole('button', { name: /Verify & Contact/i })
+      .first()
+      .click();
     await page.getByLabel(/What initials are engraved on the caseback\?/i).fill('M L 2024');
     await page.getByRole('button', { name: /Submit Verification/i }).click();
 
@@ -171,7 +180,10 @@ test.describe('FINDORA End-to-End Workflows', () => {
     await page.goto('/auth');
     await page.getByRole('button', { name: /Maya \(Owner\)/i }).click();
     await page.goto('/reports/rep_lost_headphones');
-    await page.getByRole('button', { name: /Verify & Contact/i }).first().click();
+    await page
+      .getByRole('button', { name: /Verify & Contact/i })
+      .first()
+      .click();
     await page.getByLabel(/What small sticker/i).fill('mountain sticker');
     await page.getByLabel(/What item is stored/i).fill('usb c cable');
     await page.getByRole('button', { name: /Submit Verification/i }).click();

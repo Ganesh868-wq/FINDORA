@@ -4,7 +4,11 @@ import { Bot, ChevronDown, ChevronUp } from 'lucide-react';
 import type { AgentTaskTrace } from '@/types/match';
 import { Badge } from '@/components/ui/Card';
 
-export function AgentPipelinePanel({ traces }: { traces: readonly AgentTaskTrace[] }): React.ReactElement {
+export function AgentPipelinePanel({
+  traces,
+}: {
+  traces: readonly AgentTaskTrace[];
+}): React.ReactElement {
   const [expanded, setExpanded] = useState(false);
 
   if (traces.length === 0) return <></>;
@@ -31,7 +35,10 @@ export function AgentPipelinePanel({ traces }: { traces: readonly AgentTaskTrace
       {expanded ? (
         <ol className="mt-3 space-y-2 border-t border-slate-200 pt-3 text-xs">
           {traces.map((trace, idx) => (
-            <li key={`${trace.agent}_${idx}`} className="flex flex-wrap items-start justify-between gap-2">
+            <li
+              key={`${trace.agent}_${idx}`}
+              className="flex flex-wrap items-start justify-between gap-2"
+            >
               <div>
                 <span className="font-bold text-slate-900">{trace.agent}:</span>{' '}
                 <span className="text-slate-700">{trace.task}</span>

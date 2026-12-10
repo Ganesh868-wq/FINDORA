@@ -24,7 +24,11 @@ export function AppRoutes(): React.ReactElement {
     <AppShell>
       <Suspense
         fallback={
-          <div role="status" aria-live="polite" className="py-16 text-center text-sm text-slate-600">
+          <div
+            role="status"
+            aria-live="polite"
+            className="py-16 text-center text-sm text-slate-600"
+          >
             Loading FINDORA view...
           </div>
         }

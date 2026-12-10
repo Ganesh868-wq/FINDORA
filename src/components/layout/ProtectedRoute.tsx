@@ -8,7 +8,10 @@ export interface ProtectedRouteProps {
   allowedRoles?: readonly UserRole[];
 }
 
-export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps): React.ReactElement {
+export function ProtectedRoute({
+  children,
+  allowedRoles,
+}: ProtectedRouteProps): React.ReactElement {
   const { session, loading } = useAuth();
   const location = useLocation();
 
@@ -26,7 +29,10 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps):
 
   if (allowedRoles && !allowedRoles.includes(session.role)) {
     return (
-      <div role="alert" className="mx-auto max-w-lg rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-950">
+      <div
+        role="alert"
+        className="mx-auto max-w-lg rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-950"
+      >
         <h1 className="text-lg font-bold">Access Restricted</h1>
         <p className="mt-2 text-sm">
           Your account role ({session.role}) does not have permission to access this area.

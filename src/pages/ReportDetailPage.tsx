@@ -92,7 +92,11 @@ export default function ReportDetailPage(): React.ReactElement {
       notify({ title: 'Report deactivated', tone: 'info' });
       await loadData();
     } catch (err) {
-      notify({ title: 'Action failed', description: toSafeUserError(err).userMessage, tone: 'error' });
+      notify({
+        title: 'Action failed',
+        description: toSafeUserError(err).userMessage,
+        tone: 'error',
+      });
     }
   };
 
@@ -103,7 +107,11 @@ export default function ReportDetailPage(): React.ReactElement {
       notify({ title: 'Report flagged for Safety Desk review', tone: 'info' });
       await loadData();
     } catch (err) {
-      notify({ title: 'Action failed', description: toSafeUserError(err).userMessage, tone: 'error' });
+      notify({
+        title: 'Action failed',
+        description: toSafeUserError(err).userMessage,
+        tone: 'error',
+      });
     }
   };
 
@@ -115,7 +123,11 @@ export default function ReportDetailPage(): React.ReactElement {
       setMatchList((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
       notify({ title: 'Match dismissed', tone: 'info' });
     } catch (err) {
-      notify({ title: 'Unable to dismiss match', description: toSafeUserError(err).userMessage, tone: 'error' });
+      notify({
+        title: 'Unable to dismiss match',
+        description: toSafeUserError(err).userMessage,
+        tone: 'error',
+      });
     } finally {
       setBusyMatchId(null);
     }
@@ -133,7 +145,11 @@ export default function ReportDetailPage(): React.ReactElement {
         tone: 'success',
       });
     } catch (err) {
-      notify({ title: 'Action failed', description: toSafeUserError(err).userMessage, tone: 'error' });
+      notify({
+        title: 'Action failed',
+        description: toSafeUserError(err).userMessage,
+        tone: 'error',
+      });
     } finally {
       setBusyMatchId(null);
     }
@@ -159,7 +175,10 @@ export default function ReportDetailPage(): React.ReactElement {
     return (
       <Card className="py-12 text-center">
         <h1 className="text-lg font-bold text-slate-900">Report not found</h1>
-        <Link to="/browse" className="mt-3 inline-block text-sm font-semibold text-indigo-700 hover:underline">
+        <Link
+          to="/browse"
+          className="mt-3 inline-block text-sm font-semibold text-indigo-700 hover:underline"
+        >
           Return to Browse Reports
         </Link>
       </Card>
@@ -296,7 +315,8 @@ export default function ReportDetailPage(): React.ReactElement {
       {!session ? (
         <Card className="flex flex-wrap items-center justify-between gap-4">
           <p className="text-sm text-slate-700">
-            Sign in as the report owner to view ranked AI matches and initiate ownership verification.
+            Sign in as the report owner to view ranked AI matches and initiate ownership
+            verification.
           </p>
           <Link to="/auth">
             <Button>Sign in to Continue</Button>

@@ -84,7 +84,10 @@ export default function DashboardPage(): React.ReactElement {
         <Card className="flex flex-wrap items-center justify-between gap-3 border-amber-200 bg-amber-50">
           <div className="flex items-center gap-2 text-sm text-amber-950">
             <MailCheck className="h-5 w-5 text-amber-700" aria-hidden="true" />
-            <span>Your email address is not verified yet. Verify your email for trusted recovery coordination.</span>
+            <span>
+              Your email address is not verified yet. Verify your email for trusted recovery
+              coordination.
+            </span>
           </div>
           <Button size="sm" variant="outline" onClick={() => void handleVerifyEmail()}>
             Verify Email Now
@@ -122,7 +125,9 @@ export default function DashboardPage(): React.ReactElement {
                     <Link to={n.linkTo} className="font-bold text-slate-900 hover:underline">
                       {n.title}
                     </Link>
-                    <span className="text-[11px] text-slate-500">{formatDateTime(n.createdAt)}</span>
+                    <span className="text-[11px] text-slate-500">
+                      {formatDateTime(n.createdAt)}
+                    </span>
                   </div>
                   <p className="mt-1 text-xs text-slate-700">{n.message}</p>
                 </li>
@@ -139,7 +144,8 @@ export default function DashboardPage(): React.ReactElement {
 
           {myCases.length === 0 ? (
             <p className="text-sm text-slate-600">
-              No recovery cases started yet. Inspect a report match to initiate ownership verification.
+              No recovery cases started yet. Inspect a report match to initiate ownership
+              verification.
             </p>
           ) : (
             <ul className="space-y-3">
@@ -150,9 +156,7 @@ export default function DashboardPage(): React.ReactElement {
                 >
                   <div>
                     <p className="text-sm font-bold text-slate-900">Case {c.id}</p>
-                    <p className="text-xs text-slate-600">
-                      Updated {formatDateTime(c.updatedAt)}
-                    </p>
+                    <p className="text-xs text-slate-600">Updated {formatDateTime(c.updatedAt)}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge tone={c.status === 'recovered' ? 'emerald' : 'indigo'}>

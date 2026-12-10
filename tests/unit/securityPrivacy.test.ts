@@ -67,7 +67,9 @@ describe('Validation, Privacy, Status Transitions & Error Handling', () => {
   });
 
   it('sanitizes HTML tags and validates image mime/size constraints', () => {
-    expect(sanitizeText('<script>alert(1)</script>Sony Headphones')).toBe('alert(1)Sony Headphones');
+    expect(sanitizeText('<script>alert(1)</script>Sony Headphones')).toBe(
+      'alert(1)Sony Headphones',
+    );
 
     expect(() =>
       validateImageFile({ type: 'image/png', size: 1024, name: 'photo.png' }),

@@ -90,7 +90,10 @@ export default function AdminModerationPage(): React.ReactElement {
             ) : (
               <ul className="space-y-3">
                 {pendingVerifications.map((v) => (
-                  <li key={v.id} className="space-y-2 rounded-xl border border-slate-200 p-3 text-sm">
+                  <li
+                    key={v.id}
+                    className="space-y-2 rounded-xl border border-slate-200 p-3 text-sm"
+                  >
                     <div className="flex items-center justify-between">
                       <span className="font-bold">Verification {v.id}</span>
                       <Badge tone="amber">{v.status}</Badge>

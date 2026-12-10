@@ -132,7 +132,11 @@ describe('useGeolocation Hook & Live Location Privacy', () => {
 
     const onUpdate = vi.fn();
     const { result, unmount } = renderHook(() =>
-      useGeolocation({ minUpdateIntervalMs: 5000, minDistanceMeters: 10, onLocationUpdate: onUpdate }),
+      useGeolocation({
+        minUpdateIntervalMs: 5000,
+        minDistanceMeters: 10,
+        onLocationUpdate: onUpdate,
+      }),
     );
 
     act(() => {

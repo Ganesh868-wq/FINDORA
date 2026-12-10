@@ -158,10 +158,7 @@ export function LostAndFoundMap({
   }, [effectiveReports]);
 
   const mapCenter = useMemo<[number, number]>(() => {
-    if (
-      centerOverride &&
-      isValidLatLng(centerOverride.lat, centerOverride.lng)
-    ) {
+    if (centerOverride && isValidLatLng(centerOverride.lat, centerOverride.lng)) {
       return [centerOverride.lat, centerOverride.lng];
     }
 
@@ -173,11 +170,7 @@ export function LostAndFoundMap({
       return [pickedLocation.lat, pickedLocation.lng];
     }
 
-    if (
-      userLocation &&
-      isValidLatLng(userLocation.lat, userLocation.lng) &&
-      !selectedReportId
-    ) {
+    if (userLocation && isValidLatLng(userLocation.lat, userLocation.lng) && !selectedReportId) {
       return [userLocation.lat, userLocation.lng];
     }
 
@@ -230,7 +223,8 @@ export function LostAndFoundMap({
           className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950"
         >
           <span>
-            <strong>Sample Preview Data:</strong> Live backend reports are unavailable right now; showing labeled sample fixtures.
+            <strong>Sample Preview Data:</strong> Live backend reports are unavailable right now;
+            showing labeled sample fixtures.
           </span>
           <Badge tone="amber">Sample Data</Badge>
         </div>
@@ -324,7 +318,9 @@ export function LostAndFoundMap({
               })
             : null}
 
-          {selectionMode === 'picker' && pickedLocation && isValidLatLng(pickedLocation.lat, pickedLocation.lng) ? (
+          {selectionMode === 'picker' &&
+          pickedLocation &&
+          isValidLatLng(pickedLocation.lat, pickedLocation.lng) ? (
             <Marker position={[pickedLocation.lat, pickedLocation.lng]} icon={pickerIcon}>
               <Popup>
                 <div className="space-y-1 text-xs text-slate-800">
@@ -382,7 +378,10 @@ export function LostAndFoundMap({
             <span>Click anywhere on the map to adjust the report location manually.</span>
             {userLocation ? (
               <span className="inline-flex items-center gap-1.5 font-medium text-blue-700">
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-600" aria-hidden="true" />
+                <span
+                  className="inline-block h-2.5 w-2.5 rounded-full bg-blue-600"
+                  aria-hidden="true"
+                />
                 You are here
               </span>
             ) : null}
@@ -390,16 +389,25 @@ export function LostAndFoundMap({
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-600" aria-hidden="true" />
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-full bg-amber-600"
+                aria-hidden="true"
+              />
               Lost ({validReports.filter((r) => r.kind === 'lost').length})
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-600"
+                aria-hidden="true"
+              />
               Found ({validReports.filter((r) => r.kind === 'found').length})
             </span>
             {userLocation ? (
               <span className="inline-flex items-center gap-1.5 font-medium text-blue-700">
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-600" aria-hidden="true" />
+                <span
+                  className="inline-block h-2.5 w-2.5 rounded-full bg-blue-600"
+                  aria-hidden="true"
+                />
                 You are here (±{userLocation.accuracyMeters} m)
               </span>
             ) : null}

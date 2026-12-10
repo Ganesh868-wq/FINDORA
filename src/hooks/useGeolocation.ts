@@ -2,12 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { haversineDistanceKm } from '@/utils/geo';
 
 export type GeolocationStatus =
-  | 'idle'
-  | 'requesting'
-  | 'located'
-  | 'tracking'
-  | 'error'
-  | 'unsupported';
+  'idle' | 'requesting' | 'located' | 'tracking' | 'error' | 'unsupported';
 
 export interface LiveCoordinates {
   lat: number;
@@ -95,7 +90,9 @@ export function useGeolocation(options: UseGeolocationOptions = {}): UseGeolocat
   const requestLiveLocation = useCallback(() => {
     if (!isSupported) {
       setStatus('unsupported');
-      setErrorMessage('Geolocation is not supported in this browser. Pick a location manually on the map.');
+      setErrorMessage(
+        'Geolocation is not supported in this browser. Pick a location manually on the map.',
+      );
       return;
     }
 
@@ -148,7 +145,11 @@ export function useGeolocation(options: UseGeolocationOptions = {}): UseGeolocat
             haversineDistanceKm(prev.coords.lat, prev.coords.lng, next.lat, next.lng) * 1000;
           const accuracyImproved = prev.coords.accuracyMeters - next.accuracyMeters > 15;
 
-          if (elapsed < minUpdateIntervalMs && movedMeters < minDistanceMeters && !accuracyImproved) {
+          if (
+            elapsed < minUpdateIntervalMs &&
+            movedMeters < minDistanceMeters &&
+            !accuracyImproved
+          ) {
             return;
           }
         }

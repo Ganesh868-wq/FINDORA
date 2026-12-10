@@ -1,14 +1,7 @@
 import type { ItemCategory } from '@/config/constants';
 
 export type MatchEvidenceKind =
-  | 'category'
-  | 'color'
-  | 'brand'
-  | 'semantic'
-  | 'visual'
-  | 'location'
-  | 'date'
-  | 'distinctive';
+  'category' | 'color' | 'brand' | 'semantic' | 'visual' | 'location' | 'date' | 'distinctive';
 
 export interface MatchEvidenceItem {
   kind: MatchEvidenceKind;

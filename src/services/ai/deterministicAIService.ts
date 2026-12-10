@@ -1,8 +1,5 @@
 import { ITEM_CATEGORIES, type ItemCategory } from '@/config/constants';
-import type {
-  AIItemAnalysis,
-  ItemReport,
-} from '@/types/report';
+import type { AIItemAnalysis, ItemReport } from '@/types/report';
 import type { MatchCandidate, NaturalLanguageQueryParsed } from '@/types/match';
 import type { AnalyzeReportInput, IAIService } from '@/services/interfaces';
 import { aiAnalysisOutputSchema } from '@/schemas';
@@ -54,14 +51,59 @@ const KNOWN_BRANDS = [
 ] as const;
 
 const CATEGORY_HINTS: Array<{ category: ItemCategory; words: readonly string[] }> = [
-  { category: 'electronics', words: ['laptop', 'macbook', 'phone', 'iphone', 'airpods', 'earbuds', 'headphones', 'tablet', 'ipad', 'charger', 'kindle', 'camera', 'switch'] },
-  { category: 'wallet_bag', words: ['wallet', 'backpack', 'bag', 'purse', 'tote', 'satchel', 'pouch', 'luggage', 'suitcase'] },
+  {
+    category: 'electronics',
+    words: [
+      'laptop',
+      'macbook',
+      'phone',
+      'iphone',
+      'airpods',
+      'earbuds',
+      'headphones',
+      'tablet',
+      'ipad',
+      'charger',
+      'kindle',
+      'camera',
+      'switch',
+    ],
+  },
+  {
+    category: 'wallet_bag',
+    words: [
+      'wallet',
+      'backpack',
+      'bag',
+      'purse',
+      'tote',
+      'satchel',
+      'pouch',
+      'luggage',
+      'suitcase',
+    ],
+  },
   { category: 'keys', words: ['key', 'keys', 'keychain', 'fob', 'lanyard'] },
-  { category: 'documents_id', words: ['id', 'passport', 'license', 'card', 'student card', 'badge', 'permit'] },
-  { category: 'jewelry_watch', words: ['watch', 'ring', 'bracelet', 'necklace', 'earring', 'rolex', 'casio', 'seiko'] },
-  { category: 'clothing', words: ['jacket', 'hoodie', 'coat', 'sweater', 'hat', 'cap', 'scarf', 'shoe', 'sneaker'] },
-  { category: 'accessories', words: ['glasses', 'sunglasses', 'umbrella', 'bottle', 'flask', 'thermos'] },
-  { category: 'books_stationery', words: ['book', 'notebook', 'textbook', 'journal', 'planner', 'pen'] },
+  {
+    category: 'documents_id',
+    words: ['id', 'passport', 'license', 'card', 'student card', 'badge', 'permit'],
+  },
+  {
+    category: 'jewelry_watch',
+    words: ['watch', 'ring', 'bracelet', 'necklace', 'earring', 'rolex', 'casio', 'seiko'],
+  },
+  {
+    category: 'clothing',
+    words: ['jacket', 'hoodie', 'coat', 'sweater', 'hat', 'cap', 'scarf', 'shoe', 'sneaker'],
+  },
+  {
+    category: 'accessories',
+    words: ['glasses', 'sunglasses', 'umbrella', 'bottle', 'flask', 'thermos'],
+  },
+  {
+    category: 'books_stationery',
+    words: ['book', 'notebook', 'textbook', 'journal', 'planner', 'pen'],
+  },
   { category: 'sports_gear', words: ['racket', 'ball', 'helmet', 'skateboard', 'yoga', 'bottle'] },
 ];
 
@@ -75,13 +117,16 @@ export class DeterministicAIService implements IAIService {
 
   async analyzeReport(input: AnalyzeReportInput): Promise<AIItemAnalysis> {
     const cacheKey =
-      input.imageHash ?? `${input.title.toLowerCase()}::${input.description.toLowerCase().slice(0, 120)}`;
+      input.imageHash ??
+      `${input.title.toLowerCase()}::${input.description.toLowerCase().slice(0, 120)}`;
     const existing = this.analysisCache.get(cacheKey);
     if (existing) {
       return { ...existing, cached: true };
     }
 
-    const combined = sanitizeText(`${input.title} ${input.description} ${input.colorHint ?? ''} ${input.brandHint ?? ''}`).toLowerCase();
+    const combined = sanitizeText(
+      `${input.title} ${input.description} ${input.colorHint ?? ''} ${input.brandHint ?? ''}`,
+    ).toLowerCase();
     const detectedCategory = this.inferCategory(combined, input.categoryHint);
     const detectedColors = this.extractColors(combined, input.colorHint);
     const detectedBrand = this.extractBrand(combined, input.brandHint);

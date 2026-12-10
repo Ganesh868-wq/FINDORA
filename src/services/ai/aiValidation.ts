@@ -9,7 +9,11 @@ import { sanitizeStringArray, sanitizeText } from '@/utils/sanitization';
  */
 export function parseAndValidateAIAnalysis(
   rawPayload: unknown,
-  meta: { imageHash?: string | undefined; source: 'gemini' | 'deterministic_fallback'; cached: boolean },
+  meta: {
+    imageHash?: string | undefined;
+    source: 'gemini' | 'deterministic_fallback';
+    cached: boolean;
+  },
 ): AIItemAnalysis | null {
   try {
     const rawObject =

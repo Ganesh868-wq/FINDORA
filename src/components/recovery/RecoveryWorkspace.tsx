@@ -58,7 +58,9 @@ export function RecoveryWorkspace({
     session?.role === 'admin' ||
     session?.role === 'moderator';
 
-  const handleReview = async (decision: 'approved' | 'needs_more_info' | 'rejected'): Promise<void> => {
+  const handleReview = async (
+    decision: 'approved' | 'needs_more_info' | 'rejected',
+  ): Promise<void> => {
     if (!session || !verification) return;
     setBusy(true);
     setError(null);
@@ -135,7 +137,10 @@ export function RecoveryWorkspace({
   return (
     <div className="space-y-6">
       {error ? (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
+        >
           {error}
         </div>
       ) : null}
@@ -162,7 +167,10 @@ export function RecoveryWorkspace({
 
           <div className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
             {verification.answers.map((ans) => (
-              <div key={ans.questionId} className="border-b border-slate-200 pb-2 last:border-none last:pb-0">
+              <div
+                key={ans.questionId}
+                className="border-b border-slate-200 pb-2 last:border-none last:pb-0"
+              >
                 <p className="text-xs font-semibold text-slate-600">{ans.question}</p>
                 <p className="mt-0.5 font-medium text-slate-900">{ans.answer}</p>
               </div>
@@ -177,7 +185,10 @@ export function RecoveryWorkspace({
 
           {verification.safetyFlags.length > 0 ? (
             <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                aria-hidden="true"
+              />
               <span>{verification.safetyFlags.join(' ')}</span>
             </div>
           ) : null}
@@ -238,7 +249,8 @@ export function RecoveryWorkspace({
           >
             {messages.length === 0 ? (
               <p className="text-xs text-slate-600">
-                No messages yet. Keep communication inside FINDORA and never share private financial information.
+                No messages yet. Keep communication inside FINDORA and never share private financial
+                information.
               </p>
             ) : (
               messages.map((m) => (
@@ -339,7 +351,8 @@ export function RecoveryWorkspace({
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-700"
                 />
                 <span>
-                  I confirm this handover will happen in a staffed, well-lit public venue (never a private residence).
+                  I confirm this handover will happen in a staffed, well-lit public venue (never a
+                  private residence).
                 </span>
               </label>
 

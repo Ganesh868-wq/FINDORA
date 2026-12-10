@@ -84,7 +84,8 @@ export default function BrowseReportsPage(): React.ReactElement {
       <div className="space-y-2">
         <h1 className="text-2xl font-extrabold text-slate-900">Browse Lost &amp; Found Reports</h1>
         <p className="text-sm text-slate-600">
-          Search by keywords or natural language. Public locations are generalized to protect privacy.
+          Search by keywords or natural language. Public locations are generalized to protect
+          privacy.
         </p>
       </div>
 
@@ -110,7 +111,9 @@ export default function BrowseReportsPage(): React.ReactElement {
         {parsedNL ? (
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 text-xs text-indigo-950">
             <span className="font-semibold">AI Query Clues:</span>
-            {parsedNL.inferredKind ? <Badge tone="indigo">type: {parsedNL.inferredKind}</Badge> : null}
+            {parsedNL.inferredKind ? (
+              <Badge tone="indigo">type: {parsedNL.inferredKind}</Badge>
+            ) : null}
             {parsedNL.inferredCategory ? (
               <Badge tone="indigo">category: {parsedNL.inferredCategory}</Badge>
             ) : null}
@@ -129,7 +132,10 @@ export default function BrowseReportsPage(): React.ReactElement {
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label htmlFor="filter-kind" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="filter-kind"
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
               Report Type
             </label>
             <Select
@@ -144,7 +150,10 @@ export default function BrowseReportsPage(): React.ReactElement {
           </div>
 
           <div>
-            <label htmlFor="filter-category" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="filter-category"
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
               Category
             </label>
             <Select
@@ -162,7 +171,10 @@ export default function BrowseReportsPage(): React.ReactElement {
           </div>
 
           <div>
-            <label htmlFor="filter-status" className="mb-1 block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="filter-status"
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
               Status
             </label>
             <Select

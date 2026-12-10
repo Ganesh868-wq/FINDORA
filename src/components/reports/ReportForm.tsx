@@ -3,12 +3,7 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Sparkles, Upload } from 'lucide-react';
 import { ITEM_CATEGORIES, type ItemCategory } from '@/config/constants';
-import type {
-  AIItemAnalysis,
-  ContactPreference,
-  LocationSource,
-  ReportKind,
-} from '@/types/report';
+import type { AIItemAnalysis, ContactPreference, LocationSource, ReportKind } from '@/types/report';
 import { createReportSchema } from '@/schemas';
 import { useAuth } from '@/contexts/AuthContext';
 import { useServices } from '@/contexts/ServicesContext';
@@ -120,7 +115,8 @@ export function ReportForm({ kind }: { kind: ReportKind }): React.ReactElement {
       setHasSelectedLocation(true);
       notify({
         title: 'Current location attached to report draft',
-        description: 'You can still adjust the pin manually on the map and confirm before submitting.',
+        description:
+          'You can still adjust the pin manually on the map and confirm before submitting.',
         tone: 'info',
       });
       return;
@@ -314,7 +310,9 @@ export function ReportForm({ kind }: { kind: ReportKind }): React.ReactElement {
       <Card className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">1. Item Details &amp; Visual Evidence</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              1. Item Details &amp; Visual Evidence
+            </h2>
             <p className="text-xs text-slate-600">
               Never include personal phone numbers, emails, or home street addresses.
             </p>
@@ -387,7 +385,12 @@ export function ReportForm({ kind }: { kind: ReportKind }): React.ReactElement {
         </FormField>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <FormField id="report-color" label="Primary Color" required error={fieldErrors['primaryColor']}>
+          <FormField
+            id="report-color"
+            label="Primary Color"
+            required
+            error={fieldErrors['primaryColor']}
+          >
             {(aria) => (
               <Input
                 {...aria}
@@ -503,10 +506,17 @@ export function ReportForm({ kind }: { kind: ReportKind }): React.ReactElement {
       </Card>
 
       <Card className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">2. Approximate Location, Date &amp; Contact</h2>
+        <h2 className="text-lg font-bold text-slate-900">
+          2. Approximate Location, Date &amp; Contact
+        </h2>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <FormField id="report-date" label={kind === 'lost' ? 'Approximate Lost Date' : 'Found Date'} required error={fieldErrors['eventDate']}>
+          <FormField
+            id="report-date"
+            label={kind === 'lost' ? 'Approximate Lost Date' : 'Found Date'}
+            required
+            error={fieldErrors['eventDate']}
+          >
             {(aria) => (
               <Input
                 {...aria}
@@ -549,7 +559,12 @@ export function ReportForm({ kind }: { kind: ReportKind }): React.ReactElement {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <FormField id="report-area-label" label="Approximate Area Label" required error={fieldErrors['location.areaLabel']}>
+          <FormField
+            id="report-area-label"
+            label="Approximate Area Label"
+            required
+            error={fieldErrors['location.areaLabel']}
+          >
             {(aria) => (
               <Input
                 {...aria}
@@ -560,7 +575,12 @@ export function ReportForm({ kind }: { kind: ReportKind }): React.ReactElement {
             )}
           </FormField>
 
-          <FormField id="report-venue-type" label="Venue Type" required error={fieldErrors['location.venueType']}>
+          <FormField
+            id="report-venue-type"
+            label="Venue Type"
+            required
+            error={fieldErrors['location.venueType']}
+          >
             {(aria) => (
               <Input
                 {...aria}
@@ -633,7 +653,8 @@ export function ReportForm({ kind }: { kind: ReportKind }): React.ReactElement {
                 3. Private Ownership Verification Vault
               </h2>
               <p className="text-xs text-slate-700">
-                The expected answer is stored privately and NEVER displayed publicly or returned to claimants.
+                The expected answer is stored privately and NEVER displayed publicly or returned to
+                claimants.
               </p>
             </div>
           </div>
@@ -654,10 +675,7 @@ export function ReportForm({ kind }: { kind: ReportKind }): React.ReactElement {
               )}
             </FormField>
 
-            <FormField
-              id="private-answer"
-              label="Expected Answer (Stored Privately)"
-            >
+            <FormField id="private-answer" label="Expected Answer (Stored Privately)">
               {(aria) => (
                 <Input
                   {...aria}
@@ -676,7 +694,9 @@ export function ReportForm({ kind }: { kind: ReportKind }): React.ReactElement {
           Cancel
         </Button>
         <Button type="submit" size="lg" loading={submitting}>
-          {kind === 'lost' ? 'Publish Lost Report & Run AI Match' : 'Publish Found Report & Notify Matches'}
+          {kind === 'lost'
+            ? 'Publish Lost Report & Run AI Match'
+            : 'Publish Found Report & Notify Matches'}
         </Button>
       </div>
     </form>

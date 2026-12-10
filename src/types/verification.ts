@@ -1,8 +1,4 @@
-export type VerificationStatus =
-  | 'pending_review'
-  | 'approved'
-  | 'needs_more_info'
-  | 'rejected';
+export type VerificationStatus = 'pending_review' | 'approved' | 'needs_more_info' | 'rejected';
 
 export interface VerificationQuestionItem {
   id: string;

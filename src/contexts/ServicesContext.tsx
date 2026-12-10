@@ -10,7 +10,10 @@ export interface ServicesProviderProps {
   children: React.ReactNode;
 }
 
-export function ServicesProvider({ services, children }: ServicesProviderProps): React.ReactElement {
+export function ServicesProvider({
+  services,
+  children,
+}: ServicesProviderProps): React.ReactElement {
   const value = useMemo(() => services ?? createAppServices(), [services]);
   return <ServicesContext.Provider value={value}>{children}</ServicesContext.Provider>;
 }

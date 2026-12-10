@@ -2,15 +2,7 @@ import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import {
-  ArrowRight,
-  Compass,
-  Lock,
-  PlusCircle,
-  Search,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, Compass, Lock, PlusCircle, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import type { ItemReport } from '@/types/report';
 import { useServices } from '@/contexts/ServicesContext';
 import { useReducedMotionPref } from '@/hooks/useReducedMotionPref';
@@ -123,8 +115,8 @@ export default function HomePage(): React.ReactElement {
           </div>
           <h3 className="text-base font-bold text-slate-900">5-Stage Explainable AI Pipeline</h3>
           <p className="text-sm text-slate-700">
-            Filters by category, date, and radius first, then scores semantic &amp; visual clues with
-            clear supporting evidence and contradictions.
+            Filters by category, date, and radius first, then scores semantic &amp; visual clues
+            with clear supporting evidence and contradictions.
           </p>
         </Card>
 
@@ -134,8 +126,8 @@ export default function HomePage(): React.ReactElement {
           </div>
           <h3 className="text-base font-bold text-slate-900">Private Ownership Verification</h3>
           <p className="text-sm text-slate-700">
-            Hidden item details remain locked in a private vault. AI similarity never grants ownership
-            automatically.
+            Hidden item details remain locked in a private vault. AI similarity never grants
+            ownership automatically.
           </p>
         </Card>
 

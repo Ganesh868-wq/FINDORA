@@ -126,7 +126,10 @@ export function evaluateVerificationAlignment(
     if (expected === actual || actual.includes(expected) || expected.includes(actual)) {
       totalScore += 1;
     } else {
-      const sim = computeJaccardSimilarity(tokenizeSemanticText(expected), tokenizeSemanticText(actual));
+      const sim = computeJaccardSimilarity(
+        tokenizeSemanticText(expected),
+        tokenizeSemanticText(actual),
+      );
       totalScore += sim;
     }
   }
@@ -299,7 +302,11 @@ export function runStagedMatchingPipeline(
     let brandMatched = false;
     let brandConflict = false;
     if (lostBrand && foundBrand) {
-      if (lostBrand === foundBrand || lostBrand.includes(foundBrand) || foundBrand.includes(lostBrand)) {
+      if (
+        lostBrand === foundBrand ||
+        lostBrand.includes(foundBrand) ||
+        foundBrand.includes(lostBrand)
+      ) {
         brandScore = 1;
         brandMatched = true;
       } else {
@@ -517,7 +524,9 @@ export function runStagedMatchingPipeline(
       confidenceLabel: label,
       isHeuristic: true,
       heuristicDisclaimer: HEURISTIC_DISCLAIMER,
-      ...(lost.imageUrl || found.imageUrl ? { approximateVisualNote: APPROXIMATE_IMAGE_MATCH_NOTE } : {}),
+      ...(lost.imageUrl || found.imageUrl
+        ? { approximateVisualNote: APPROXIMATE_IMAGE_MATCH_NOTE }
+        : {}),
       stageBreakdown: {
         categoryScore: Math.round(categoryScore * 100),
         semanticScore: Math.round(semanticScore * 100),
