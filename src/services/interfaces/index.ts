@@ -10,6 +10,7 @@ import type {
 import type { MatchCandidate, NaturalLanguageQueryParsed } from '@/types/match';
 import type {
   HandoverPlan,
+  OtpDeliveryChannel,
   OwnershipVerification,
   RecoveryCase,
   RecoveryMessage,
@@ -77,6 +78,12 @@ export interface IRecoveryRepository {
   listMessages(caseId: string, actorUid: string): Promise<RecoveryMessage[]>;
   sendMessage(caseId: string, senderUid: string, senderLabel: string, body: string): Promise<RecoveryMessage>;
   scheduleHandover(caseId: string, actorUid: string, plan: HandoverPlan): Promise<RecoveryCase>;
+  initiateHandoverOtp(
+    caseId: string,
+    actorUid: string,
+    channel?: OtpDeliveryChannel,
+  ): Promise<RecoveryCase>;
+  verifyHandoverOtp(caseId: string, actorUid: string, otp: string): Promise<RecoveryCase>;
   markRecovered(caseId: string, actorUid: string): Promise<RecoveryCase>;
 }
 

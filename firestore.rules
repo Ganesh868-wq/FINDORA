@@ -129,5 +129,10 @@ service cloud.firestore {
     match /rateLimits/{bucketId} {
       allow read, write: if false;
     }
+
+    // Server-only salted OTP hashes: never readable or writable by clients or admins
+    match /handoverOtps/{caseId} {
+      allow read, write: if false;
+    }
   }
 }

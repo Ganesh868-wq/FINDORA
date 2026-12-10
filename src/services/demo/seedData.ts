@@ -1,7 +1,13 @@
 import type { ItemReport, PrivateReportSecrets } from '@/types/report';
 import type { UserProfile } from '@/types/user';
 import type { MatchCandidate } from '@/types/match';
-import type { OwnershipVerification, RecoveryCase, RecoveryMessage } from '@/types/verification';
+import type {
+  HandoverOtpStatus,
+  OtpDeliveryChannel,
+  OwnershipVerification,
+  RecoveryCase,
+  RecoveryMessage,
+} from '@/types/verification';
 import type { AppNotification, AuditLogEntry } from '@/types/notification';
 import { fuzzLocationForPublic } from '@/utils/privacy';
 
@@ -212,6 +218,23 @@ export const SEED_PRIVATE_SECRETS: PrivateReportSecrets[] = [
   },
 ];
 
+export interface DemoHandoverOtpVaultRecord {
+  caseId: string;
+  finderUid: string;
+  claimantUid: string;
+  channel: OtpDeliveryChannel;
+  maskedRecipient: string;
+  salt: string;
+  otpHashHex: string;
+  requestedAt: string;
+  expiresAtMs: number;
+  resendAvailableAtMs: number;
+  attemptsUsed: number;
+  maxAttempts: number;
+  usedAt: string | null;
+  status: HandoverOtpStatus;
+}
+
 export interface DemoStoreState {
   users: DemoUserRecord[];
   reports: ItemReport[];
@@ -219,6 +242,7 @@ export interface DemoStoreState {
   matches: MatchCandidate[];
   verifications: OwnershipVerification[];
   recoveryCases: RecoveryCase[];
+  handoverOtps: DemoHandoverOtpVaultRecord[];
   messages: RecoveryMessage[];
   notifications: AppNotification[];
   auditLogs: AuditLogEntry[];

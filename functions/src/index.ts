@@ -8,6 +8,16 @@ import {
   parseSearchWithGemini,
 } from './gemini';
 import { enforceRateLimit, requireAdminOrModerator, requireAuth, sanitizeServerText } from './security';
+import {
+  deliverHandoverOtp,
+  generateSecureSixDigitOtp,
+  hashOtpWithSalt,
+  OTP_EXPIRY_MS,
+  OTP_MAX_ATTEMPTS,
+  OTP_RESEND_COOLDOWN_MS,
+  type StoredHandoverOtp,
+  verifyOtpConstantTime,
+} from './otpHandover';
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -569,6 +579,334 @@ export const scheduleHandover = onCall(
       },
       status: 'handover_scheduled',
       updatedAt: now,
+    });
+
+    const updated = await caseRef.get();
+    return { id: updated.id, ...(updated.data() as Record<string, unknown>) };
+  },
+);
+
+export const initiateHandoverOtp = onCall(
+  { enforceAppCheck: true, timeoutSeconds: 20 },
+  async (request) => {
+    const uid = requireAuth(request);
+    await enforceRateLimit(db, uid, 'handover_otp_send', 8, 60_000);
+
+    const schema = z.object({
+      caseId: z.string().min(1).max(120),
+      channel: z.enum(['email', 'sms']).default('email'),
+    });
+    const parsed = schema.safeParse(request.data);
+    if (!parsed.success) {
+      throw new HttpsError('invalid-argument', 'Invalid handover OTP initiation payload.');
+    }
+
+    const caseRef = db.collection('recoveryCases').doc(parsed.data.caseId);
+    const otpRef = db.collection('handoverOtps').doc(parsed.data.caseId);
+
+    const caseSnap = await caseRef.get();
+    if (!caseSnap.exists) {
+      throw new HttpsError('not-found', 'Recovery case not found.');
+    }
+
+    const recCase = caseSnap.data() as {
+      finderUid: string;
+      claimantUid: string;
+      status: string;
+      handoverPlan?: { venueName?: string };
+      timeline?: Array<Record<string, unknown>>;
+    };
+
+    if (recCase.finderUid !== uid) {
+      throw new HttpsError(
+        'permission-denied',
+        'Only the item finder can initiate handover OTP verification.',
+      );
+    }
+
+    if (recCase.status === 'recovered') {
+      throw new HttpsError('failed-precondition', 'This recovery case is already completed.');
+    }
+
+    if (recCase.status !== 'verification_approved' && recCase.status !== 'handover_scheduled') {
+      throw new HttpsError(
+        'failed-precondition',
+        'Ownership verification must be approved before initiating handover OTP.',
+      );
+    }
+
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+
+    const existingOtpSnap = await otpRef.get();
+    if (existingOtpSnap.exists) {
+      const existing = existingOtpSnap.data() as StoredHandoverOtp;
+      if (existing.usedAt) {
+        throw new HttpsError('already-exists', 'Handover OTP has already been completed.');
+      }
+      if (nowMs < existing.resendAvailableAtMs) {
+        const waitSeconds = Math.max(1, Math.ceil((existing.resendAvailableAtMs - nowMs) / 1000));
+        throw new HttpsError(
+          'resource-exhausted',
+          `Please wait ${waitSeconds}s before requesting another handover OTP.`,
+        );
+      }
+    }
+
+    const ownerUser = await admin.auth().getUser(recCase.claimantUid);
+    const otp = generateSecureSixDigitOtp();
+    const { salt, hashHex } = hashOtpWithSalt(otp);
+
+    const delivery = await deliverHandoverOtp({
+      preferredChannel: parsed.data.channel,
+      ownerEmail: ownerUser.email,
+      ownerPhone: ownerUser.phoneNumber,
+      otp,
+      venueName: recCase.handoverPlan?.venueName,
+    });
+
+    const expiresAtMs = nowMs + OTP_EXPIRY_MS;
+    const resendAvailableAtMs = nowMs + OTP_RESEND_COOLDOWN_MS;
+
+    const storedRecord: StoredHandoverOtp = {
+      caseId: parsed.data.caseId,
+      finderUid: recCase.finderUid,
+      claimantUid: recCase.claimantUid,
+      channel: delivery.channel,
+      maskedRecipient: delivery.maskedRecipient,
+      salt,
+      otpHashHex: hashHex,
+      requestedAt: nowIso,
+      expiresAtMs,
+      resendAvailableAtMs,
+      attemptsUsed: 0,
+      maxAttempts: OTP_MAX_ATTEMPTS,
+      usedAt: null,
+      status: 'otp_sent',
+    };
+
+    const publicOtpSummary = {
+      status: 'otp_sent',
+      channel: delivery.channel,
+      maskedRecipient: delivery.maskedRecipient,
+      requestedAt: nowIso,
+      expiresAt: new Date(expiresAtMs).toISOString(),
+      resendAvailableAt: new Date(resendAvailableAtMs).toISOString(),
+      attemptsUsed: 0,
+      maxAttempts: OTP_MAX_ATTEMPTS,
+    };
+
+    await db.runTransaction(async (tx) => {
+      const freshOtp = await tx.get(otpRef);
+      if (freshOtp.exists) {
+        const data = freshOtp.data() as StoredHandoverOtp;
+        if (data.usedAt || nowMs < data.resendAvailableAtMs) {
+          throw new HttpsError('resource-exhausted', 'Duplicate or premature OTP request rejected.');
+        }
+      }
+
+      tx.set(otpRef, storedRecord);
+      tx.update(caseRef, {
+        handoverOtp: publicOtpSummary,
+        updatedAt: nowIso,
+        timeline: admin.firestore.FieldValue.arrayUnion({
+          id: `tl_otp_${nowMs.toString(36)}`,
+          actorUid: uid,
+          actorRole: 'Finder',
+          action: 'Handover OTP Sent',
+          detail: `Single-use 6-digit handover OTP sent to owner (${delivery.maskedRecipient}).`,
+          timestamp: nowIso,
+        }),
+      });
+    });
+
+    await db.collection('notifications').add({
+      recipientUid: recCase.claimantUid,
+      type: 'handover_scheduled',
+      title: 'Safe Handover OTP Sent',
+      message: `Check your ${delivery.channel} (${delivery.maskedRecipient}) for your 6-digit handover code. Share it only in person.`,
+      linkTo: `/recovery/${parsed.data.caseId}`,
+      read: false,
+      createdAt: nowIso,
+    });
+
+    await db.collection('auditLogs').add({
+      actorUid: uid,
+      action: 'initiate_handover_otp',
+      targetType: 'recovery_case',
+      targetId: parsed.data.caseId,
+      metadata: { channel: delivery.channel },
+      createdAt: nowIso,
+    });
+
+    const updated = await caseRef.get();
+    return { id: updated.id, ...(updated.data() as Record<string, unknown>) };
+  },
+);
+
+export const verifyHandoverOtp = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    const uid = requireAuth(request);
+    await enforceRateLimit(db, uid, 'handover_otp_verify', 15, 60_000);
+
+    const schema = z.object({
+      caseId: z.string().min(1).max(120),
+      otp: z.string().trim().regex(/^\d{6}$/, 'Enter the exact 6-digit OTP code.'),
+    });
+    const parsed = schema.safeParse(request.data);
+    if (!parsed.success) {
+      throw new HttpsError('invalid-argument', 'Enter a valid 6-digit numeric OTP.');
+    }
+
+    const caseRef = db.collection('recoveryCases').doc(parsed.data.caseId);
+    const otpRef = db.collection('handoverOtps').doc(parsed.data.caseId);
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+
+    type TxOutcome =
+      | { ok: true }
+      | { ok: false; code: 'not-found' | 'permission-denied' | 'failed-precondition' | 'already-exists' | 'deadline-exceeded' | 'resource-exhausted' | 'invalid-argument'; message: string };
+
+    const outcome = await db.runTransaction<TxOutcome>(async (tx) => {
+      const [caseSnap, otpSnap] = await Promise.all([tx.get(caseRef), tx.get(otpRef)]);
+      if (!caseSnap.exists) {
+        return { ok: false, code: 'not-found', message: 'Recovery case not found.' };
+      }
+      const recCase = caseSnap.data() as {
+        finderUid: string;
+        claimantUid: string;
+        lostReportId: string;
+        foundReportId: string;
+        status: string;
+        handoverOtp?: Record<string, unknown>;
+      };
+
+      if (recCase.finderUid !== uid) {
+        return {
+          ok: false,
+          code: 'permission-denied',
+          message: 'Only the item finder can verify the handover OTP.',
+        };
+      }
+
+      if (recCase.status === 'recovered') {
+        return { ok: false, code: 'already-exists', message: 'Handover is already completed.' };
+      }
+
+      if (!otpSnap.exists) {
+        return {
+          ok: false,
+          code: 'failed-precondition',
+          message: 'No active handover OTP exists. Initiate handover first.',
+        };
+      }
+
+      const otpDoc = otpSnap.data() as StoredHandoverOtp;
+      if (otpDoc.usedAt || otpDoc.status === 'handover_completed') {
+        return {
+          ok: false,
+          code: 'already-exists',
+          message: 'This OTP has already been used.',
+        };
+      }
+
+      if (nowMs > otpDoc.expiresAtMs) {
+        tx.update(otpRef, { status: 'request_expired' });
+        tx.update(caseRef, {
+          'handoverOtp.status': 'request_expired',
+          updatedAt: nowIso,
+        });
+        return {
+          ok: false,
+          code: 'deadline-exceeded',
+          message: 'OTP has expired after 5 minutes. Request a new handover OTP.',
+        };
+      }
+
+      if (otpDoc.attemptsUsed >= otpDoc.maxAttempts) {
+        tx.update(otpRef, { status: 'verification_failed' });
+        tx.update(caseRef, {
+          'handoverOtp.status': 'verification_failed',
+          updatedAt: nowIso,
+        });
+        return {
+          ok: false,
+          code: 'resource-exhausted',
+          message: 'Maximum 5 incorrect OTP attempts exceeded. Request a new OTP.',
+        };
+      }
+
+      const isValid = verifyOtpConstantTime(parsed.data.otp, otpDoc.salt, otpDoc.otpHashHex);
+      if (!isValid) {
+        const nextAttempts = otpDoc.attemptsUsed + 1;
+        const nextStatus =
+          nextAttempts >= otpDoc.maxAttempts ? 'verification_failed' : 'verification_pending';
+        const remaining = Math.max(0, otpDoc.maxAttempts - nextAttempts);
+
+        tx.update(otpRef, {
+          attemptsUsed: nextAttempts,
+          status: nextStatus,
+        });
+        tx.update(caseRef, {
+          'handoverOtp.attemptsUsed': nextAttempts,
+          'handoverOtp.status': nextStatus,
+          updatedAt: nowIso,
+        });
+
+        return {
+          ok: false,
+          code: nextAttempts >= otpDoc.maxAttempts ? 'resource-exhausted' : 'invalid-argument',
+          message:
+            nextAttempts >= otpDoc.maxAttempts
+              ? 'Maximum 5 incorrect OTP attempts exceeded. Request a new OTP.'
+              : `Invalid OTP code. ${remaining} attempt(s) remaining.`,
+        };
+      }
+
+      // Single-use atomic completion
+      tx.update(otpRef, {
+        usedAt: nowIso,
+        status: 'handover_completed',
+      });
+      tx.update(caseRef, {
+        status: 'recovered',
+        handoverCompletedAt: nowIso,
+        'handoverOtp.status': 'handover_completed',
+        'handoverOtp.completedAt': nowIso,
+        updatedAt: nowIso,
+        timeline: admin.firestore.FieldValue.arrayUnion({
+          id: `tl_done_${nowMs.toString(36)}`,
+          actorUid: uid,
+          actorRole: 'Finder',
+          action: 'Handover Completed via OTP',
+          detail: 'Single-use 6-digit handover OTP verified. Item marked recovered.',
+          timestamp: nowIso,
+        }),
+      });
+      tx.update(db.collection('reports').doc(recCase.lostReportId), {
+        status: 'recovered',
+        updatedAt: nowIso,
+      });
+      tx.update(db.collection('reports').doc(recCase.foundReportId), {
+        status: 'recovered',
+        updatedAt: nowIso,
+      });
+
+      return { ok: true };
+    });
+
+    if (!outcome.ok) {
+      throw new HttpsError(outcome.code, outcome.message);
+    }
+
+    await db.collection('auditLogs').add({
+      actorUid: uid,
+      action: 'verify_handover_otp',
+      targetType: 'recovery_case',
+      targetId: parsed.data.caseId,
+      metadata: { completedAt: nowIso },
+      createdAt: nowIso,
     });
 
     const updated = await caseRef.get();

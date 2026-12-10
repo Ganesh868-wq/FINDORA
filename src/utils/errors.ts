@@ -29,6 +29,28 @@ export function toSafeUserError(error: unknown): AppError {
   }
 
   if (error instanceof Error) {
+    const maybeCode = (error as { code?: unknown }).code;
+    if (typeof maybeCode === 'string' && maybeCode.startsWith('functions/')) {
+      const fnCode = maybeCode.replace('functions/', '');
+      const mappedCode: ErrorCode =
+        fnCode === 'permission-denied'
+          ? 'FORBIDDEN'
+          : fnCode === 'unauthenticated'
+            ? 'UNAUTHORIZED'
+            : fnCode === 'resource-exhausted'
+              ? 'RATE_LIMITED'
+              : fnCode === 'deadline-exceeded'
+                ? 'TIMEOUT'
+                : fnCode === 'not-found'
+                  ? 'NOT_FOUND'
+                  : fnCode === 'already-exists' || fnCode === 'failed-precondition'
+                    ? 'CONFLICT'
+                    : fnCode === 'invalid-argument'
+                      ? 'VALIDATION_ERROR'
+                      : 'UNKNOWN';
+      return new AppError(mappedCode, error.message, error.message, mappedCode === 'RATE_LIMITED' || mappedCode === 'TIMEOUT');
+    }
+
     const msg = error.message.toLowerCase();
     if (msg.includes('permission-denied') || msg.includes('forbidden')) {
       return new AppError(

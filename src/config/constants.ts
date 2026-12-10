@@ -36,6 +36,11 @@ export const DEFAULT_MATCH_RADIUS_KM = 35;
 export const DEFAULT_MATCH_DATE_WINDOW_DAYS = 45;
 export const VERIFICATION_PASS_THRESHOLD = 0.65;
 
+export const HANDOVER_OTP_LENGTH = 6;
+export const HANDOVER_OTP_EXPIRY_MS = 5 * 60 * 1000;
+export const HANDOVER_OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+export const HANDOVER_OTP_MAX_ATTEMPTS = 5;
+
 export const MATCH_WEIGHTS = {
   category: 0.2,
   semantic: 0.32,

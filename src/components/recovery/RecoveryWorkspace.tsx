@@ -17,6 +17,7 @@ import { formatDateTime } from '@/utils/date';
 import { Badge, Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { FormField, Input, Textarea } from '@/components/ui/FormControls';
+import { HandoverOtpPanel } from './HandoverOtpPanel';
 
 export interface RecoveryWorkspaceProps {
   recoveryCase: RecoveryCase;
@@ -221,6 +222,8 @@ export function RecoveryWorkspace({
           ) : null}
         </Card>
       ) : null}
+
+      <HandoverOtpPanel recoveryCase={recoveryCase} onRefresh={onRefresh} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="space-y-4">

@@ -122,6 +122,13 @@ export const handoverPlanSchema = z.object({
   }),
 });
 
+export const handoverOtpVerifySchema = z.object({
+  otp: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Enter the exact 6-digit numeric OTP code.'),
+});
+
 export const recoveryMessageSchema = z.object({
   body: z
     .string()

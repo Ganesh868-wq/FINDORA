@@ -49,6 +49,7 @@ import type {
 import type { MatchCandidate, NaturalLanguageQueryParsed } from '@/types/match';
 import type {
   HandoverPlan,
+  OtpDeliveryChannel,
   OwnershipVerification,
   RecoveryCase,
   RecoveryMessage,
@@ -458,6 +459,33 @@ export function createFirebaseServices(): AppServices {
       );
       const res = await callable({ caseId, plan });
       return res.data;
+    },
+    async initiateHandoverOtp(caseId, _actorUid, channel: OtpDeliveryChannel = 'email') {
+      try {
+        const callable = httpsCallable<
+          { caseId: string; channel: 'email' | 'sms' },
+          RecoveryCase
+        >(functions, 'initiateHandoverOtp');
+        const res = await callable({
+          caseId,
+          channel: channel === 'sms' ? 'sms' : 'email',
+        });
+        return res.data;
+      } catch (err) {
+        throw toSafeUserError(err);
+      }
+    },
+    async verifyHandoverOtp(caseId, _actorUid, otp) {
+      try {
+        const callable = httpsCallable<{ caseId: string; otp: string }, RecoveryCase>(
+          functions,
+          'verifyHandoverOtp',
+        );
+        const res = await callable({ caseId, otp });
+        return res.data;
+      } catch (err) {
+        throw toSafeUserError(err);
+      }
     },
     async markRecovered(caseId) {
       const callable = httpsCallable<{ caseId: string }, RecoveryCase>(functions, 'markCaseRecovered');

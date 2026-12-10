@@ -41,6 +41,29 @@ export type RecoveryCaseStatus =
   | 'recovered'
   | 'closed_disputed';
 
+export type HandoverOtpStatus =
+  | 'handover_requested'
+  | 'otp_sent'
+  | 'verification_pending'
+  | 'handover_completed'
+  | 'verification_failed'
+  | 'request_expired';
+
+export type OtpDeliveryChannel = 'email' | 'sms' | 'demo_owner_inbox';
+
+/** Publicly safe OTP challenge metadata (never contains OTP or OTP hash) */
+export interface HandoverOtpSummary {
+  status: HandoverOtpStatus;
+  channel: OtpDeliveryChannel;
+  maskedRecipient: string;
+  requestedAt: string;
+  expiresAt: string;
+  resendAvailableAt: string;
+  attemptsUsed: number;
+  maxAttempts: number;
+  completedAt?: string | undefined;
+}
+
 export interface RecoveryMessage {
   id: string;
   caseId: string;
@@ -78,6 +101,8 @@ export interface RecoveryCase {
   verificationId: string;
   status: RecoveryCaseStatus;
   handoverPlan?: HandoverPlan;
+  handoverOtp?: HandoverOtpSummary | undefined;
+  handoverCompletedAt?: string | undefined;
   timeline: RecoveryTimelineEvent[];
   createdAt: string;
   updatedAt: string;

@@ -163,4 +163,58 @@ test.describe('FINDORA End-to-End Workflows', () => {
     await page.getByRole('button', { name: /Clear Location/i }).click();
     await expect(page.locator('.findora-user-location-pin')).toHaveCount(0);
   });
+
+  test('OTP Handover Flow & Mobile Responsiveness: Finder initiates OTP, Owner receives code, Finder verifies on mobile viewport', async ({
+    page,
+  }) => {
+    // 1. Maya (Owner) initiates verification on seeded headphones match
+    await page.goto('/auth');
+    await page.getByRole('button', { name: /Maya \(Owner\)/i }).click();
+    await page.goto('/reports/rep_lost_headphones');
+    await page.getByRole('button', { name: /Verify & Contact/i }).first().click();
+    await page.getByLabel(/What small sticker/i).fill('mountain sticker');
+    await page.getByLabel(/What item is stored/i).fill('usb c cable');
+    await page.getByRole('button', { name: /Submit Verification/i }).click();
+    await expect(page.getByRole('heading', { name: /Recovery Case Coordination/i })).toBeVisible();
+    const caseUrl = page.url();
+
+    // 2. Alex (Finder) approves verification and initiates OTP handover
+    await page.getByRole('button', { name: /Sign out/i }).click();
+    await page.goto('/auth');
+    await page.getByRole('button', { name: /Alex \(Finder\)/i }).click();
+    await page.goto(caseUrl);
+
+    await page.getByRole('button', { name: /Approve Ownership/i }).click();
+    await expect(page.getByText(/Status: approved/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Initiate Handover & Send OTP/i }).click();
+    await expect(page.getByText('OTP Sent', { exact: true })).toBeVisible();
+    await expect(page.getByText(/OTP expires in/i)).toBeVisible();
+
+    // 3. Maya reads her private OTP notification on Dashboard
+    await page.getByRole('button', { name: /Sign out/i }).click();
+    await page.goto('/auth');
+    await page.getByRole('button', { name: /Maya \(Owner\)/i }).click();
+    await page.goto('/dashboard');
+    const otpMsg = await page
+      .getByText(/Your 6-digit handover code is \d{6}/i)
+      .first()
+      .textContent();
+    const otpCode = otpMsg?.match(/\b(\d{6})\b/)?.[1];
+    expect(otpCode).toMatch(/^\d{6}$/);
+
+    // 4. Alex enters the 6-digit OTP on mobile viewport (375x812) and completes handover
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.getByRole('button', { name: /Open navigation menu/i }).click();
+    await page.getByRole('button', { name: /Sign out/i }).click();
+    await page.goto('/auth');
+    await page.getByRole('button', { name: /Alex \(Finder\)/i }).click();
+    await page.goto(caseUrl);
+
+    for (let i = 0; i < 6; i += 1) {
+      await page.getByLabel(`OTP digit ${i + 1} of 6`).fill(otpCode?.[i] ?? '');
+    }
+    await page.getByRole('button', { name: /Verify OTP/i }).click();
+    await expect(page.getByText(/Handover Completed — Item Recovered/i)).toBeVisible();
+  });
 });
